@@ -148,7 +148,11 @@ suite("Extension Activation Tests", () => {
     }, "deactivate() should not throw");
   });
 
-  suite("checkConfigurationValidity", () => {
+  suite("checkConfigurationValidity", function () {
+    // These integration tests write global VS Code settings, which can take
+    // longer than Mocha's 2-second default on macOS runners.
+    this.timeout(10000);
+
     // Stub type to capture showWarningMessage calls
     type ShowWarningStub = (message: string, ...items: string[]) => Thenable<string | undefined>;
 
