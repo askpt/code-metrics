@@ -154,10 +154,15 @@ suite("Extension Activation Tests", () => {
 
     let warningMessages: string[];
     let originalShowWarningMessage: typeof vscode.window.showWarningMessage;
+    let originalWarningThreshold: number | undefined;
+    let originalErrorThreshold: number | undefined;
 
     setup(() => {
       warningMessages = [];
       originalShowWarningMessage = vscode.window.showWarningMessage;
+      const vsConfig = vscode.workspace.getConfiguration("codeMetrics");
+      originalWarningThreshold = vsConfig.inspect<number>("warningThreshold")?.globalValue;
+      originalErrorThreshold = vsConfig.inspect<number>("errorThreshold")?.globalValue;
       (vscode.window as any).showWarningMessage = ((message: string) => {
         warningMessages.push(message);
         return Promise.resolve(undefined);
@@ -165,10 +170,31 @@ suite("Extension Activation Tests", () => {
     });
 
     teardown(async () => {
-      (vscode.window as any).showWarningMessage = originalShowWarningMessage;
-      const vsConfig = vscode.workspace.getConfiguration("codeMetrics");
-      await vsConfig.update("warningThreshold", undefined, vscode.ConfigurationTarget.Global);
-      await vsConfig.update("errorThreshold", undefined, vscode.ConfigurationTarget.Global);
+      try {
+        const vsConfig = vscode.workspace.getConfiguration("codeMetrics");
+        const warningThreshold = vsConfig.inspect<number>("warningThreshold")?.globalValue;
+        const errorThreshold = vsConfig.inspect<number>("errorThreshold")?.globalValue;
+
+        // Avoid unnecessary settings writes for tests that did not change these
+        // values. VS Code persists global configuration asynchronously, and
+        // these writes can exceed Mocha's short default hook timeout on CI.
+        if (warningThreshold !== originalWarningThreshold) {
+          await vsConfig.update(
+            "warningThreshold",
+            originalWarningThreshold,
+            vscode.ConfigurationTarget.Global
+          );
+        }
+        if (errorThreshold !== originalErrorThreshold) {
+          await vsConfig.update(
+            "errorThreshold",
+            originalErrorThreshold,
+            vscode.ConfigurationTarget.Global
+          );
+        }
+      } finally {
+        (vscode.window as any).showWarningMessage = originalShowWarningMessage;
+      }
     });
 
     test("should not show a warning when thresholds are valid", () => {
