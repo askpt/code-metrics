@@ -4556,3 +4556,34 @@ public class Foo {
 
   });
 });
+
+describe("else-if chain nesting parity", () => {
+  const chain = "if (x > 0) {} else if (x < 0) {} else if (x < 2) { if (x > 1) {} }";
+  const cases: [string, string][] = [
+    ["java", `class A { void f(int x) { ${chain} } }`],
+    ["javascript", `function f(x) { ${chain} }`],
+    ["typescript", `function f(x: number) { ${chain} }`],
+    ["typescriptreact", `function f(x: number) { ${chain} }`],
+    ["rust", `fn f(x: i32) { ${chain.replace(/[()]/g, "")} }`],
+  ];
+
+  for (const [language, source] of cases) {
+    it(`should not compound nesting along else-if chains in ${language}`, () => {
+      const [result] = MetricsAnalyzerFactory.analyzeFile(source, language);
+      assert.deepStrictEqual(result.details.map((d) => d.increment), [1, 1, 1, 2]);
+      assert.strictEqual(result.complexity, 5);
+    });
+  }
+
+  it("should count Java else branches separated from the keyword by comments", () => {
+    const source = `class A { void f(int x) {
+      if (x > 0) /* a */ {}
+      /* b */ else /* c */ if (x < 0) {}
+      // d
+      else {}
+    } }`;
+    const [result] = MetricsAnalyzerFactory.analyzeFile(source, "java");
+    assert.deepStrictEqual(result.details.map((d) => d.reason), ["if statement", "else if clause", "else clause"]);
+    assert.strictEqual(result.complexity, 3);
+  });
+});

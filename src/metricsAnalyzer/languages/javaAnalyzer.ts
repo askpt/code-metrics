@@ -77,8 +77,6 @@ interface JavaFunctionMetrics {
  * ```
  */
 export class JavaMetricsAnalyzer {
-  private static readonly ELSE_BRANCH_INDEX = 2;
-
   /** Node types that represent method or constructor declarations. */
   private static readonly METHOD_DECLARATION_TYPES: ReadonlySet<string> = new Set([
     "method_declaration",
@@ -225,10 +223,8 @@ export class JavaMetricsAnalyzer {
    * (used for else-if nodes that are already counted by the parent if_statement).
    */
   private visit(node: Parser.SyntaxNode, skipSelfIncrement = false): void {
-    const increment =
-      skipSelfIncrement && node.type === "if_statement"
-        ? 0
-        : this.getComplexityIncrement(node);
+    const isElseIf = skipSelfIncrement && node.type === "if_statement";
+    const increment = isElseIf ? 0 : this.getComplexityIncrement(node);
     if (increment > 0) {
       this.acc.addDetail(
         increment,
@@ -245,11 +241,9 @@ export class JavaMetricsAnalyzer {
       node.type === "if_statement" ? this.getElseBranchNode(node) : null;
 
     if (elseBranchNode !== null) {
-      // In Java's AST an if_statement with an else clause always has exactly this structure:
-      //   [0] "if" keyword, [1] condition, [2] then-body, [3] "else" keyword, [4] else-body
-      // child(3) is an O(1) indexed lookup — no allocation, no linear scan.
-      const elseToken = node.child(3);
-      if (elseToken && elseToken.type === "else") {
+      // Comments may sit on either side of the keyword, so search for it by type.
+      const elseToken = node.children.find((child) => child.type === "else");
+      if (elseToken) {
         const reason = elseBranchNode.type === "if_statement" ? "else if clause" : "else clause";
         this.acc.addDetail(1, reason, elseToken.startPosition.row, elseToken.startPosition.column);
       }
@@ -258,7 +252,8 @@ export class JavaMetricsAnalyzer {
     // Conditionally bump nesting, iterate children once, then restore.
     // When nesting, if_statement's else branch skips the inner if's own increment
     // to avoid double-counting (the else_clause +1 already accounts for it).
-    const nests = this.increasesNesting(node);
+    // An else-if shares its parent if's nesting level.
+    const nests = !isElseIf && this.increasesNesting(node);
     if (nests) { this.acc.nesting++; }
     for (let i = 0; i < node.childCount; i++) {
       const child = node.child(i)!;
@@ -270,19 +265,11 @@ export class JavaMetricsAnalyzer {
   }
 
   /**
-   * Returns the optional else branch node for an if_statement.
-   * For tree-sitter-java named children: index 0 = condition, 1 = then branch,
-   * 2 = else branch when present.
-   *
-   * Uses `namedChildCount`/`namedChild(i)` (O(1) per access) rather than
-   * `node.namedChildren` (which allocates a full array on every call) — every
-   * `if_statement` visited pays this cost, so avoiding the allocation matters
-   * for large files with many conditionals.
+   * Returns the optional else branch node for an if_statement. Uses the
+   * "alternative" field because comments are also named children.
    */
   private getElseBranchNode(node: Parser.SyntaxNode): Parser.SyntaxNode | null {
-    return node.namedChildCount > JavaMetricsAnalyzer.ELSE_BRANCH_INDEX
-      ? node.namedChild(JavaMetricsAnalyzer.ELSE_BRANCH_INDEX)
-      : null;
+    return node.childForFieldName("alternative");
   }
 
   /**
