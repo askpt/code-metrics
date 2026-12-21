@@ -6,7 +6,20 @@
   },
   "issues": [],
   "fixes": [],
-  "checks": [],
+  "checks": [
+    {
+      "area": "code",
+      "checked_at": "2026-12-21",
+      "result": "Fixed else-if nesting (Java/JS-like/Rust) and Java comment-near-else bug; draft PR on repo-assist/fix-else-if-nesting",
+      "follow_up": "JS/Rust: comment between else and if gives else clause label (score ok)"
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-21",
+      "result": "No open Repo Assist PRs before this run",
+      "follow_up": null
+    }
+  ],
   "completed_actions": [],
   "priorities": []
 }
