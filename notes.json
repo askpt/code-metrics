@@ -16,13 +16,13 @@
     {
       "area": "performance",
       "checked_at": "2026-12-22",
-      "result": "Files >=32768 chars failed to parse; PR on repo-assist/fix-large-file-parsing. 223K chars takes ~0.6s",
+      "result": "Large-file fix is PR #776; 2026-12-22 analyzer timings showed nothing else worth changing",
       "follow_up": null
     },
     {
       "area": "docs",
       "checked_at": "2026-12-22",
-      "result": "README accuracy PR on repo-assist/docs-readme-accuracy",
+      "result": "README PR #777; fixed exclude **/ zero-dir bug, PR on repo-assist/fix-globstar-zero-segments",
       "follow_up": "Recursion is not scored; wait for maintainer interest"
     },
     {
@@ -34,7 +34,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-22",
-      "result": "#774 open, checks passing",
+      "result": "#774 #776 #777 open, plus globstar PR",
       "follow_up": null
     }
   ],
