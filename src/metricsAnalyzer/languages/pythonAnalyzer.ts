@@ -11,7 +11,7 @@
 
 import Parser from "tree-sitter";
 const Python = require("tree-sitter-python"); // noqa
-import { isOutermostInSameOperatorChain, ComplexityAccumulator } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 
 // Module-level singleton: parser initialization is expensive, so we reuse one instance per language.
 const _parser = new Parser();
@@ -109,7 +109,7 @@ export class PythonMetricsAnalyzer {
    */
   public analyzeFunctions(sourceText: string): PythonFunctionMetrics[] {
     this.sourceText = sourceText;
-    const tree = this.parser.parse(sourceText);
+    const tree = parseSource(this.parser, sourceText);
     const functions: PythonFunctionMetrics[] = [];
 
     const visit = (node: Parser.SyntaxNode, className?: string) => {

@@ -11,7 +11,7 @@
 
 import Parser from "tree-sitter";
 import CSharp from "tree-sitter-c-sharp";
-import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, findEnclosingTypeName, ComplexityAccumulator } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, findEnclosingTypeName, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 
 // Module-level singleton: parser initialization is expensive, so we reuse one instance per language.
 const _parser = new Parser();
@@ -199,7 +199,7 @@ export class CSharpMetricsAnalyzer {
     this.sourceText = sourceText;
     this.heuristicReasonCache = undefined;
     try {
-      const tree = this.parser.parse(sourceText);
+      const tree = parseSource(this.parser, sourceText);
       const functions: CSharpFunctionMetrics[] = [];
 
       const visit = (node: Parser.SyntaxNode) => {

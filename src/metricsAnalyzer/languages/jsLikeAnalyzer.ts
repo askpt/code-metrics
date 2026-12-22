@@ -9,7 +9,7 @@
  */
 
 import Parser from "tree-sitter";
-import { isOutermostInSameOperatorChain, hasLabelChild, ComplexityAccumulator } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, hasLabelChild, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 
 /**
  * Represents a single complexity detail for a specific JS/TS code construct.
@@ -119,7 +119,7 @@ export class JsLikeMetricsAnalyzer {
    */
   public analyzeFunctions(sourceText: string): JsLikeFunctionMetrics[] {
     this.sourceText = sourceText;
-    const tree = this.parser.parse(sourceText);
+    const tree = parseSource(this.parser, sourceText);
     const functions: JsLikeFunctionMetrics[] = [];
     this.collectFunctions(tree.rootNode, functions);
     return functions;

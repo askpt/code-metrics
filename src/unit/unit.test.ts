@@ -4555,4 +4555,30 @@ public class Foo {
     });
 
   });
+
+  describe("files larger than tree-sitter's default 32 KiB buffer", () => {
+    // Non-ASCII padding checks that the buffer is sized in UTF-16 code units.
+    const slashPadding = `// ${"é😀".repeat(20000)}\n`;
+    const hashPadding = `# ${"é😀".repeat(20000)}\n`;
+    const braceBody = "if (a) { }";
+    const cases: [string, string][] = [
+      ["csharp", `${slashPadding}class A { void F(bool a) { ${braceBody} } }`],
+      ["go", `${slashPadding}package p\nfunc F(a bool) { if a { } }`],
+      ["java", `${slashPadding}class A { void f(boolean a) { ${braceBody} } }`],
+      ["javascript", `${slashPadding}function f(a) { ${braceBody} }`],
+      ["javascriptreact", `${slashPadding}function f(a) { ${braceBody} }`],
+      ["python", `${hashPadding}def f(a):\n    if a:\n        pass\n`],
+      ["typescript", `${slashPadding}function f(a: boolean) { ${braceBody} }`],
+      ["typescriptreact", `${slashPadding}function f(a: boolean) { ${braceBody} }`],
+      ["rust", `${slashPadding}fn f(a: bool) { if a { } }`],
+    ];
+
+    for (const [languageId, source] of cases) {
+      it(`should analyze a large ${languageId} file`, () => {
+        const results = MetricsAnalyzerFactory.analyzeFile(source, languageId);
+        assert.strictEqual(results.length, 1);
+        assert.strictEqual(results[0].complexity, 1);
+      });
+    }
+  });
 });
