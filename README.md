@@ -34,8 +34,8 @@ Cognitive Complexity is a metric that measures how difficult code is to understa
 
 - **Linear code**: No complexity increase
 - **Nested structures**: Higher complexity for deeply nested code  
-- **Breaks in control flow**: Additional complexity for jumps and returns
-- **Recursive calls**: Extra complexity penalty
+- **Jumps**: `goto` and labeled `break`/`continue` add complexity; early returns do not
+- **Recursion**: Part of the SonarSource specification, but not currently scored by this extension
 
 ## Requirements
 
@@ -58,7 +58,7 @@ This extension contributes the following settings:
 
 ## Installation
 
-Install from the [VS Code Extension Marketplace](https://marketplace.visualstudio.com/vscode) or search for "code-metrics" in the Extensions view.
+Install from the [VS Code Extension Marketplace](https://marketplace.visualstudio.com/items?itemName=dev-asilva.code-metrics) or search for "code-metrics" in the Extensions view.
 
 ## Usage
 
@@ -67,8 +67,8 @@ Install from the [VS Code Extension Marketplace](https://marketplace.visualstudi
 3. Complexity scores appear as CodeLens above each function
 4. Color coding indicates complexity level:
    - **Green**: Below warning threshold (good)
-   - **Yellow**: Above warning threshold (review recommended)  
-   - **Red**: Above error threshold (refactoring recommended)
+   - **Yellow**: At or above warning threshold (review recommended)  
+   - **Red**: At or above error threshold (refactoring recommended)
 5. Click on a CodeLens entry to see a detailed breakdown of complexity contributors in the "Code Metrics Details" output channel
 
 ## Development Setup
