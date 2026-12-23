@@ -9,8 +9,8 @@
   "checks": [
     {
       "area": "code",
-      "checked_at": "2026-12-21",
-      "result": "Fixed else-if nesting (Java/JS-like/Rust) and Java comment-near-else bug; draft PR on repo-assist/fix-else-if-nesting",
+      "checked_at": "2026-12-23",
+      "result": "Fixed Rust &&/|| and labeled jump nesting penalty; PR on repo-assist/fix-rust-operator-nesting",
       "follow_up": "JS/Rust: comment between else and if gives else clause label (score ok)"
     },
     {
@@ -33,8 +33,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-22",
-      "result": "#774 #776 #777 open, plus globstar PR",
+      "checked_at": "2026-12-23",
+      "result": "#774 #776 #777 #778 open, plus Rust nesting PR",
       "follow_up": null
     }
   ],
