@@ -110,6 +110,7 @@ export class MetricsCodeLensProvider implements vscode.CodeLensProvider {
    * means that cursor movements, focus switches, and scroll events reuse the cached result
    * and skip the tree-sitter parse entirely (since neither changes the document version).
    * A language-mode switch changes the key and correctly triggers a fresh parse.
+   * Only the latest analyzed entry per document is retained.
    * The cache is bounded to ANALYSIS_CACHE_MAX_SIZE entries (LRU eviction).
    */
   private readonly analysisCache = new LruCache<
@@ -187,6 +188,9 @@ export class MetricsCodeLensProvider implements vscode.CodeLensProvider {
           sourceText,
           document.languageId
         );
+        // Versions only move forward, so this document's older entries can never be
+        // hit again; drop them so they don't evict other documents' results.
+        this.pruneAnalysisCacheForDocument(document.uri.toString());
         this.analysisCache.set(analysisKey, functions);
       }
 

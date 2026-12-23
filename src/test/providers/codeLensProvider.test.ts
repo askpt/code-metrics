@@ -968,6 +968,61 @@ suite("Metrics Code Lens Provider Tests", () => {
         ConfigurationManager.getConfiguration = originalGetConfiguration;
       }
     });
+    test("should keep only the latest version of an edited document cached", async () => {
+      const sourceText = "function cached(value) { return value; }";
+      const editedDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "/test/edited.ts"
+      );
+      const otherDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "/test/other.ts"
+      );
+
+      const originalGetConfiguration = ConfigurationManager.getConfiguration;
+      const originalAnalyzeFile = MetricsAnalyzerFactory.analyzeFile;
+      ConfigurationManager.getConfiguration = () => ({
+        enabled: true,
+        showCodeLens: true,
+        warningThreshold: 10,
+        errorThreshold: 15,
+        excludePatterns: [],
+      });
+      let analyzeCallCount = 0;
+      MetricsAnalyzerFactory.analyzeFile = (): UnifiedFunctionMetrics[] => {
+        analyzeCallCount++;
+        return [];
+      };
+
+      try {
+        const otherLenses = await provider.provideCodeLenses(
+          otherDocument,
+          mockToken
+        );
+
+        // More edits than the analysis cache can hold (64 entries).
+        for (let version = 1; version <= 100; version++) {
+          await provider.provideCodeLenses(
+            { ...editedDocument, version },
+            mockToken
+          );
+        }
+        assert.strictEqual(analyzeCallCount, 101);
+
+        const cachedOtherLenses = await provider.provideCodeLenses(
+          otherDocument,
+          mockToken
+        );
+        assert.strictEqual(analyzeCallCount, 101);
+        assert.strictEqual(cachedOtherLenses, otherLenses);
+      } finally {
+        MetricsAnalyzerFactory.analyzeFile = originalAnalyzeFile;
+        ConfigurationManager.getConfiguration = originalGetConfiguration;
+      }
+    });
+
   });
 
   suite("Code Lens Resolution", () => {
