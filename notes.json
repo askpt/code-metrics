@@ -10,14 +10,14 @@
     {
       "area": "code",
       "checked_at": "2026-12-23",
-      "result": "Fixed Rust &&/|| and labeled jump nesting penalty; PR on repo-assist/fix-rust-operator-nesting",
+      "result": "Fixed Rust &&/|| and labeled jump nesting penalty (#779)",
       "follow_up": "JS/Rust: comment between else and if gives else clause label (score ok)"
     },
     {
       "area": "performance",
-      "checked_at": "2026-12-22",
-      "result": "Large-file fix is PR #776; 2026-12-22 analyzer timings showed nothing else worth changing",
-      "follow_up": null
+      "checked_at": "2026-12-23",
+      "result": "Opened PR (repo-assist/perf-evict-stale-codelens-versions) pruning stale CodeLens cache versions; large-file fix is #776",
+      "follow_up": "Analyzer timings on 12-22 showed nothing else"
     },
     {
       "area": "docs",
@@ -27,14 +27,14 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-22",
-      "result": "Dependabot: #766 #767 #769 #771 #773 CI ok; #768 #770 #772 ERESOLVE peer conflicts",
+      "checked_at": "2026-12-23",
+      "result": "Open: #766 #767 #773 (CI ok 12-22), #772 (ERESOLVE, needs #773); #768-#771 no longer open",
       "follow_up": "#772 needs #773 parser bump together; suggest grouping typescript-eslint"
     },
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-23",
-      "result": "#774 #776 #777 #778 open, plus Rust nesting PR",
+      "result": "#774 #776 #777 #778 #779 open, plus stale-cache perf PR",
       "follow_up": null
     }
   ],
