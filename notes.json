@@ -10,7 +10,7 @@
     {
       "area": "code",
       "checked_at": "2026-12-24",
-      "result": "opened PR for JS/Rust commented else-if label (branch repo-assist/fix-else-if-comment-label)",
+      "result": "opened PR for Java anonymous/local class methods (repo-assist/fix-java-nested-class-methods); #781 covers commented else-if labels",
       "follow_up": null
     },
     {
@@ -34,7 +34,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-24",
-      "result": "#774 #776-#780 pass compile/lint/unit alone and merged; only CodeQL checks listed (#776 none)",
+      "result": "#774 #776-#781 plus Java PR merged together pass unit (276); only CodeQL checks listed",
       "follow_up": "recheck on main changes"
     }
   ],
