@@ -355,9 +355,9 @@ export class RustMetricsAnalyzer {
       case "if_expression":
         return "if expression";
       case "else_clause":
-        // In Rust's AST, the first named child of else_clause is the if_expression
-        // for an else-if chain, or a block for a plain else. O(1) via firstNamedChild.
-        return node.firstNamedChild?.type === "if_expression" ? "else if clause" : "else clause";
+        // In Rust's AST, else_clause has an if_expression child
+        // for an else-if chain, or a block for a plain else. Comments may precede either.
+        return node.namedChildren.some((c) => c.type === "if_expression") ? "else if clause" : "else clause";
       case "for_expression":
         return "for loop";
       case "while_expression":

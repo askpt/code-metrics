@@ -468,8 +468,8 @@ export class JsLikeMetricsAnalyzer {
         return "if statement";
       case "else_clause":
         // The first named child of else_clause is the if_statement for else-if,
-        // or a statement_block for a plain else. O(1) via firstNamedChild.
-        return node.firstNamedChild?.type === "if_statement" ? "else if clause" : "else clause";
+        // or a statement_block for a plain else. Comments may precede either.
+        return node.namedChildren.some((c) => c.type === "if_statement") ? "else if clause" : "else clause";
       case "for_statement":
         return "for loop";
       case "for_in_statement": {

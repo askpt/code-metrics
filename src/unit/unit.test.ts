@@ -681,6 +681,26 @@ func Complex(x, y int) int {
     });
   });
 
+  describe("Else-if labels with intervening comments", () => {
+    const cases = [
+      { name: "JavaScript", analyzer: JavaScriptMetricsAnalyzer, code: "function f(a, b) { if (a) {} else /* c */ if (b) {} else /* d */ {} }" },
+      { name: "TypeScript", analyzer: TypeScriptMetricsAnalyzer, code: "function f(a, b) { if (a) {} else // c\n if (b) {} else /* d */ {} }" },
+      { name: "TSX", analyzer: TsxMetricsAnalyzer, code: "function f(a, b) { if (a) {} else /* c */ if (b) {} else /* d */ {} }" },
+      { name: "Rust", analyzer: RustMetricsAnalyzer, code: "fn f(a: bool, b: bool) { if a {} else /* c */ if b {} else /* d */ {} }" },
+    ];
+
+    for (const { name, analyzer, code } of cases) {
+      it(`should label commented else-if and else clauses in ${name}`, () => {
+        const [result] = analyzer.analyzeFile(code);
+        assert.strictEqual(result.complexity, 3);
+        assert.deepStrictEqual(
+          result.details.slice(1).map((d: UnifiedMetricsDetail) => d.reason),
+          ["else if clause", "else clause"]
+        );
+      });
+    }
+  });
+
   describe("Factory Pattern", () => {
     it("should return correct supported languages", () => {
       const languages = MetricsAnalyzerFactory.getSupportedLanguages();
