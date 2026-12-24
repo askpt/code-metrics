@@ -9,9 +9,9 @@
   "checks": [
     {
       "area": "code",
-      "checked_at": "2026-12-23",
-      "result": "Fixed Rust &&/|| and labeled jump nesting penalty (#779)",
-      "follow_up": "JS/Rust: comment between else and if gives else clause label (score ok)"
+      "checked_at": "2026-12-24",
+      "result": "opened PR for JS/Rust commented else-if label (branch repo-assist/fix-else-if-comment-label)",
+      "follow_up": null
     },
     {
       "area": "performance",
@@ -33,9 +33,9 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-23",
-      "result": "#774 #776 #777 #778 #779 open, plus stale-cache perf PR",
-      "follow_up": null
+      "checked_at": "2026-12-24",
+      "result": "#774 #776-#780 pass compile/lint/unit alone and merged; only CodeQL checks listed (#776 none)",
+      "follow_up": "recheck on main changes"
     }
   ],
   "completed_actions": [],
