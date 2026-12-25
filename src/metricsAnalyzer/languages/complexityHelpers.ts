@@ -62,6 +62,20 @@ export class ComplexityAccumulator {
 }
 
 /**
+ * Parses `sourceText` with a read buffer large enough to hold all of it.
+ *
+ * tree-sitter's default buffer is 32 * 1024 UTF-16 code units, and `parse`
+ * throws "Invalid argument" for any longer string unless `bufferSize` is raised.
+ *
+ * @param parser - A parser already configured with a language grammar
+ * @param sourceText - The complete source code to parse
+ * @returns The parsed syntax tree
+ */
+export function parseSource(parser: Parser, sourceText: string): Parser.Tree {
+  return parser.parse(sourceText, undefined, { bufferSize: sourceText.length + 1 });
+}
+
+/**
  * Determines whether `node` is the outermost node in a chain of same-operator
  * logical/boolean expressions (e.g. `a && b && c`, `a and b and c`).
  *
