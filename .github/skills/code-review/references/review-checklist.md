@@ -108,7 +108,7 @@ Know which copy is live: `WorkspaceConfiguration.get(key, fallback)` returns the
 `DEFAULT_CONFIG` has no user-visible effect and makes
 `src/test/configuration.test.ts` ("should return default configuration…") fail in CI. Remember
 `src/configuration.ts` is outside the c8 gate: the right test ask is the integration suite, and
-Step 3 must include `npm test`.
+Step 3 must include `pnpm test`.
 
 ## R6 — Generated files
 
@@ -122,7 +122,7 @@ echo "$CHANGED" | grep -E '^(CHANGELOG\.md|\.github/\.release-please-manifest\.j
 |------|--------------|-------------------|
 | `CHANGELOG.md`, `.github/.release-please-manifest.json`, `package.json` `version` | release-please on merge to `main` | Only inside the `chore(main): release …` PR |
 | `.github/workflows/<name>.lock.yml` | `gh aw compile` from `<name>.md` | Only together with its `<name>.md`, or in an explicit "recompile" PR |
-| `package-lock.json` | `npm install` | Only with a matching `package.json` change |
+| `pnpm-lock.yaml` | `pnpm install` | Only with a matching `package.json` change |
 
 Hand edit elsewhere → 🟠 with the fix "revert; change the source instead".
 
@@ -146,7 +146,7 @@ bump → 🟠. A test-only PR labelled `fix:` inflates the changelog → 🟡.
 ## R8 — Generic correctness, local flavour
 
 ```bash
-npm run lint 2>&1 | grep -E "warning|error" | sort | uniq -c
+pnpm run lint 2>&1 | grep -E "warning|error" | sort | uniq -c
 git diff "$BASE" -- src | grep -nE "\.children\b|substring\(|==[^=]|!=[^=]"
 ```
 
@@ -164,12 +164,12 @@ git diff "$BASE" -- src | grep -nE "\.children\b|substring\(|==[^=]|!=[^=]"
 ## Dependabot fast path — exact checks
 
 ```bash
-gh pr diff <n> --name-only                       # expect only package.json + package-lock.json (npm) or a workflow file (actions)
+gh pr diff <n> --name-only                       # expect only package.json + pnpm-lock.yaml (pnpm; plus pnpm-workspace.yaml for a native bump) or a workflow file (actions)
 gh pr diff <n> | grep -nE '^\+.*"(tree-sitter[^"]*|@vscode/vsce-sign|keytar|fsevents)"'
-grep -n "allowScripts" -A 14 package.json         # the name@version key must match the new version
+grep -n "allowBuilds" -A 14 pnpm-workspace.yaml   # the name@version key must match the new version
 gh pr view <n> --json statusCheckRollup --jq '.statusCheckRollup[] | "\(.name): \(.conclusion)"'
 ```
 
-A `tree-sitter*` (or any native-module) bump without the matching `allowScripts` key → 🟠: npm 12
-skips the install script and the grammar fails to load. For GitHub Actions bumps, the SHA pin must
+A `tree-sitter*` (or any native-module) bump without the matching `allowBuilds` key → 🟠:
+`pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS`, so CI is red. For GitHub Actions bumps, the SHA pin must
 keep or update its trailing `# vX.Y.Z` comment.

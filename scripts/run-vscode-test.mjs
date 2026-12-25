@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
+const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const knownSandboxNetworkError = "getaddrinfo ENOTFOUND update.code.visualstudio.com";
 const childEnvKeys = [
   "PATH",
@@ -16,9 +16,6 @@ const childEnvKeys = [
   "HTTP_PROXY",
   "HTTPS_PROXY",
   "NO_PROXY",
-  "NPM_CONFIG_PREFIX",
-  "npm_config_cache",
-  "npm_config_userconfig",
   // X11 display variables required for xvfb-run to reach the child process on Linux
   "DISPLAY",
   "XAUTHORITY",
@@ -31,7 +28,7 @@ const childEnv = Object.fromEntries(
     .map((key) => [key, process.env[key]])
 );
 
-const child = spawn(npmCommand, ["run", "test:vscode"], {
+const child = spawn(pnpmCommand, ["run", "test:vscode"], {
   stdio: ["ignore", "pipe", "pipe"],
   env: childEnv,
 });
@@ -56,7 +53,7 @@ child.stdout.on("data", (chunk) => handleChunk(chunk, (text) => process.stdout.w
 child.stderr.on("data", (chunk) => handleChunk(chunk, (text) => process.stderr.write(text)));
 
 child.on("error", (error) => {
-  console.error(`Failed to start npm for VS Code integration tests: ${error.message}`);
+  console.error(`Failed to start pnpm for VS Code integration tests: ${error.message}`);
   process.exit(1);
 });
 

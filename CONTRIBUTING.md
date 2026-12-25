@@ -7,7 +7,7 @@ We welcome contributions to the Code Metrics VS Code extension! This document pr
 ### Prerequisites
 
 - Node.js 22.x
-- npm 10.9.x or higher
+- pnpm 12.x (`npm install -g pnpm@12`)
 - Visual Studio Code
 - Git
 
@@ -21,20 +21,20 @@ We welcome contributions to the Code Metrics VS Code extension! This document pr
 
 2. **Install Dependencies**
    ```bash
-   npm install
+   pnpm install
    ```
 
 3. **Build the Project**
    ```bash
-   npm run compile
+   pnpm run compile
    ```
 
 4. **Run Tests**
    ```bash
-   npm run lint
-   npm test
+   pnpm run lint
+   pnpm test
    # Optional: force VS Code integration tests (requires network if VS Code is not cached)
-   npm run test:vscode
+   pnpm run test:vscode
    ```
 
 ### GitHub Codespaces
@@ -62,11 +62,11 @@ For a quick start, you can use GitHub Codespaces:
 
 3. **Test Your Changes**
    ```bash
-   npm run compile
-   npm run lint
-   npm test
+   pnpm run compile
+   pnpm run lint
+   pnpm test
    # Optional: force VS Code integration tests (requires network if VS Code is not cached)
-   npm run test:vscode
+   pnpm run test:vscode
    ```
 
 4. **Debug the Extension**
@@ -109,13 +109,13 @@ This project follows semantic commit conventions. PR titles must include one of 
 
 ```bash
 # Run all tests
-npm test
+pnpm test
 
 # Compile and lint before testing
-npm run pretest
+pnpm run pretest
 
 # Run VS Code integration tests explicitly
-npm run test:vscode
+pnpm run test:vscode
 ```
 
 ### Writing Tests
