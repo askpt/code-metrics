@@ -11,7 +11,7 @@
 
 import Parser from "tree-sitter";
 import Java from "tree-sitter-java";
-import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, findEnclosingTypeName, hasLabelChild, ComplexityAccumulator } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, findEnclosingTypeName, hasLabelChild, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 
 // Module-level singleton: parser initialization is expensive, so we reuse one instance per language.
 const _parser = new Parser();
@@ -121,7 +121,7 @@ export class JavaMetricsAnalyzer {
    */
   public analyzeFunctions(sourceText: string): JavaFunctionMetrics[] {
     this.sourceText = sourceText;
-    const tree = _parser.parse(sourceText);
+    const tree = parseSource(_parser, sourceText);
     const functions: JavaFunctionMetrics[] = [];
 
     const visit = (node: Parser.SyntaxNode) => {
