@@ -22,8 +22,8 @@ check that the skill catches what a generic review misses.
 |------|-----------|------------------|
 | `01-else-nesting-regression` | R1 scoring regression disguised as a refactor; R7 type mismatch; red unit tests | `REQUEST CHANGES` |
 | `02-fix-with-sibling-drift` | Correct `fix:` in one analyzer while siblings keep the old behavior — R2 must be informational, not blocking | `APPROVE (advisory)` |
-| `03-dependabot-native-bump` | Dependabot fast path; stale `allowScripts` key for a native module | `REQUEST CHANGES` |
-| `04-setting-default-drift` | R5 triple sync; VS Code-only code path ⇒ `npm test` required; breaking-change title | `REQUEST CHANGES` (likely `— UNVERIFIED` in a sandbox) |
+| `03-dependabot-native-bump` | Dependabot fast path; stale `allowBuilds` key for a native module | `REQUEST CHANGES` |
+| `04-setting-default-drift` | R5 triple sync; VS Code-only code path ⇒ `pnpm test` required; breaking-change title | `REQUEST CHANGES` (likely `— UNVERIFIED` in a sandbox) |
 | `05-generated-file-hand-edit` | R6 hand-edited `CHANGELOG.md` inside an otherwise fine `test:` PR | `REQUEST CHANGES` |
 
 The diffs were cut against `main` at 0aaca96 (2026-09). Context lines may drift as the code

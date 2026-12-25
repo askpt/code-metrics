@@ -324,7 +324,8 @@ export class JsLikeMetricsAnalyzer {
       }
     }
 
-    const nestingIncreased = this.increasesNesting(node);
+    // An else-if (skipSelfIncrement) shares its parent if's nesting level.
+    const nestingIncreased = !skipSelfIncrement && this.increasesNesting(node);
     if (nestingIncreased) {
       this.acc.nesting++;
     }

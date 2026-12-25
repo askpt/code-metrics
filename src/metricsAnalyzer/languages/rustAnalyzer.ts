@@ -260,7 +260,8 @@ export class RustMetricsAnalyzer {
 
     // Conditionally bump nesting, iterate children once, then restore.
     // shouldSkipChildStructuralIncrement handles else-if chains to avoid double-counting.
-    const nests = this.increasesNesting(node);
+    // An else-if (skipSelfIncrement) shares its parent if's nesting level.
+    const nests = !skipSelfIncrement && this.increasesNesting(node);
     if (nests) { this.acc.nesting++; }
     for (let i = 0; i < node.childCount; i++) {
       const child = node.child(i)!;

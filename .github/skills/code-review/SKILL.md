@@ -54,7 +54,7 @@ BASE=$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main)
 
 | Class (how to detect)                                                               | Check only this                                                                                                                                                                                                                                                         | Then                                            |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| dependabot — `author.login` is `dependabot[bot]`, title `build(deps…)` / `ci(deps)` | `package.json` and `package-lock.json` agree on the new version; a `tree-sitter*` bump updates the matching `allowScripts` key `name@version` (npm 12 skips the native build otherwise); a pinned action SHA keeps its `# vX.Y.Z` comment; `statusCheckRollup` is green | Verdict from these checks only. Skip Steps 3–5. |
+| dependabot — `author.login` is `dependabot[bot]`, title `build(deps…)` / `ci(deps)` | `package.json` and `pnpm-lock.yaml` agree on the new version; a `tree-sitter*` bump updates the matching `allowBuilds` key `name@version` in `pnpm-workspace.yaml` (`pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS` otherwise); a pinned action SHA keeps its `# vX.Y.Z` comment; `statusCheckRollup` is green | Verdict from these checks only. Skip Steps 3–5. |
 | release-please — title `chore(main): release x.y.z`                                 | `package.json` version, `.github/.release-please-manifest.json` and the top `CHANGELOG.md` entry agree; **no other file** changed                                                                                                                                       | `COMMENT`; never edit its files                 |
 | `[repo-assist]` prefix                                                              | Full review, plus: the linked issue exists and the PR body's claims match the diff                                                                                                                                                                                      | Steps 3–6                                       |
 | human                                                                               | Full review                                                                                                                                                                                                                                                             | Steps 3–6                                       |
@@ -66,24 +66,24 @@ Never write code-quality findings on a version bump; stop after the row's checks
 Run these in the worktree that contains the change. Never infer a result from reading.
 
 ```bash
-npm ci --no-audit --no-fund   # only if node_modules is missing or package-lock.json is in the diff
-npm run compile && npm run lint
-npm run test:unit             # c8 gate: lines 95 / statements 95 / branches 88 / functions 97
+pnpm install --frozen-lockfile # only if node_modules is missing or pnpm-lock.yaml is in the diff
+pnpm run compile && pnpm run lint
+pnpm run test:unit             # c8 gate: lines 95 / statements 95 / branches 88 / functions 97
 ```
 
-- Also run `npm test` when the diff touches `src/extension.ts`, `src/configuration.ts` or
+- Also run `pnpm test` when the diff touches `src/extension.ts`, `src/configuration.ts` or
   `src/providers/**`: those files are excluded from c8 and only exercised by the VS Code
   integration suite. Classify its outcome before blaming the PR:
   - mocha output with `N failing` → the PR's failure (🔴, quote the first assertion);
   - `Skipping VS Code integration tests` (no network), `EPERM … /tmp/vscode-test-*.zip` (the
-    wrapper does not forward `TMPDIR`; retry with `npm run test:vscode`, which inherits it), or
+    wrapper does not forward `TMPDIR`; retry with `pnpm run test:vscode`, which inherits it), or
     `sandbox_extension_issue_file_to_process … Operation not permitted` / `Exit code: SIGSEGV`
     before any test runs (sandbox blocks Electron) → environment failure: record
     `skipped (<reason>)` and mark the verdict `UNVERIFIED`. Then read the affected
     `src/test/**` file and _predict_ which assertion the diff breaks, labelled as predicted.
 - A `test:unit` failure containing `does not meet global threshold` is a **coverage-gate breach**
   (🔴), distinct from a failing assertion. Quote the line.
-- If `~/.npm` is not writable (sandbox), retry once with `npm_config_cache="$TMPDIR/npm-cache"`.
+- If the pnpm store is not writable (sandbox), retry once with `pnpm install --frozen-lockfile --store-dir "$TMPDIR/pnpm-store"`.
   If a command still cannot run, report the exact error and mark `UNVERIFIED`. Never report a
   check you did not run.
 
@@ -109,7 +109,7 @@ Read every hunk. For each rule, look for its trigger, then apply the check.
 2. `grep -n "NESTING_TYPES" -A 12 src/metricsAnalyzer/languages/*Analyzer.ts` and read each
    `getComplexityIncrement`. Rust adds its penalty in `visit()` via `getNestingPenalty`; JS/TS
    score nested functions inside `analyzeNode`, not in `getComplexityIncrement`.
-3. After `npm run compile`, run the probe template from `references/cognitive-complexity-rules.md`
+3. After `pnpm run compile`, run the probe template from `references/cognitive-complexity-rules.md`
    with a minimal snippet of the construct per language.
 4. Put the resulting matrix (construct × analyzer → increment) in the report and mark the cells
    the diff changed.
@@ -126,10 +126,10 @@ Use exactly this shape. Scale to the diff: a ten-line diff gets at most three fi
 **Verification**
 | Check | Result |
 |---|---|
-| npm run compile | ✅ / ❌ <first error line> |
-| npm run lint | ✅ / ⚠️ N warnings (<rule ids>) |
-| npm run test:unit (c8) | ✅ N passing, L/S/B/F % / ❌ <first failing line> |
-| npm test (vscode) | ✅ / not required / skipped (no network | EPERM /tmp | sandbox SIGSEGV) |
+| pnpm run compile | ✅ / ❌ <first error line> |
+| pnpm run lint | ✅ / ⚠️ N warnings (<rule ids>) |
+| pnpm run test:unit (c8) | ✅ N passing, L/S/B/F % / ❌ <first failing line> |
+| pnpm test (vscode) | ✅ / not required / skipped (no network | EPERM /tmp | sandbox SIGSEGV) |
 
 **Findings**
 | # | Sev | File:line | Rule | Finding | Fix |

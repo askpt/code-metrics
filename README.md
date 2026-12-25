@@ -76,7 +76,7 @@ Install from the [VS Code Extension Marketplace](https://marketplace.visualstudi
 ### Prerequisites
 
 - Node.js 22.x
-- npm 10.9.x or higher
+- pnpm 12.x (`npm install -g pnpm@12`)
 
 ### Building from Source
 
@@ -86,19 +86,19 @@ git clone https://github.com/askpt/code-metrics.git
 cd code-metrics
 
 # Install dependencies
-npm install
+pnpm install
 
 # Compile TypeScript
-npm run compile
+pnpm run compile
 
 # Run linter
-npm run lint
+pnpm run lint
 
 # Run tests (falls back gracefully in sandbox/offline environments)
-npm test
+pnpm test
 
 # Run VS Code integration tests explicitly (requires network access to download VS Code if not cached)
-npm run test:vscode
+pnpm run test:vscode
 ```
 
 ### GitHub Codespaces
@@ -113,11 +113,11 @@ The development environment will be automatically configured with Node.js 22.x a
 
 ### Development Commands
 
-- `npm run compile`: Compile TypeScript to JavaScript
-- `npm run watch`: Auto-compile on file changes
-- `npm run lint`: Run ESLint
-- `npm test`: Run compile/lint plus VS Code integration tests (or skip integration tests when VS Code download is blocked by sandbox/network)
-- `npm run test:vscode`: Run VS Code integration tests only
+- `pnpm run compile`: Compile TypeScript to JavaScript
+- `pnpm run watch`: Auto-compile on file changes
+- `pnpm run lint`: Run ESLint
+- `pnpm test`: Run compile/lint plus VS Code integration tests (or skip integration tests when VS Code download is blocked by sandbox/network)
+- `pnpm run test:vscode`: Run VS Code integration tests only
 
 ## Contributing
 
