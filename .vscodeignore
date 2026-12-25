@@ -11,6 +11,8 @@ vsc-extension-quickstart.md
 .github/**
 .agents/**
 skills-lock.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
 
 # TypeScript sources and build/lint configuration (only the compiled out/ is shipped)
 src/**

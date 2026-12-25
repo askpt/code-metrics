@@ -62,6 +62,20 @@ export class ComplexityAccumulator {
 }
 
 /**
+ * Parses `sourceText` with a read buffer large enough to hold all of it.
+ *
+ * tree-sitter's default buffer is 32 * 1024 UTF-16 code units, and `parse`
+ * throws "Invalid argument" for any longer string unless `bufferSize` is raised.
+ *
+ * @param parser - A parser already configured with a language grammar
+ * @param sourceText - The complete source code to parse
+ * @returns The parsed syntax tree
+ */
+export function parseSource(parser: Parser, sourceText: string): Parser.Tree {
+  return parser.parse(sourceText, undefined, { bufferSize: sourceText.length + 1 });
+}
+
+/**
  * Determines whether `node` is the outermost node in a chain of same-operator
  * logical/boolean expressions (e.g. `a && b && c`, `a and b and c`).
  *
@@ -141,6 +155,25 @@ export function hasLabelChild(node: Parser.SyntaxNode, labelTypes: string | read
     return false;
   }
   return typeof labelTypes === "string" ? childType === labelTypes : labelTypes.includes(childType);
+}
+
+/**
+ * Returns true if any named child of `node` has the given type.
+ *
+ * Scans by index because `namedChildren` allocates an array. Use this instead
+ * of `firstNamedChild` where comments (also named nodes) may come first.
+ *
+ * @param node - The syntax node whose named children are scanned
+ * @param type - The node type to look for
+ * @returns true if a named child of that type exists
+ */
+export function hasNamedChildOfType(node: Parser.SyntaxNode, type: string): boolean {
+  for (let i = 0; i < node.namedChildCount; i++) {
+    if (node.namedChild(i)?.type === type) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
