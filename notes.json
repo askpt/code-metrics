@@ -9,33 +9,21 @@
   "checks": [
     {
       "area": "code",
-      "checked_at": "2026-12-24",
-      "result": "opened PR for Java anonymous/local class methods (repo-assist/fix-java-nested-class-methods); #781 covers commented else-if labels",
-      "follow_up": null
-    },
-    {
-      "area": "performance",
-      "checked_at": "2026-12-23",
-      "result": "Opened PR (repo-assist/perf-evict-stale-codelens-versions) pruning stale CodeLens cache versions; large-file fix is #776",
-      "follow_up": "Analyzer timings on 12-22 showed nothing else"
-    },
-    {
-      "area": "docs",
-      "checked_at": "2026-12-22",
-      "result": "README PR #777; fixed exclude **/ zero-dir bug, PR on repo-assist/fix-globstar-zero-segments",
-      "follow_up": "Recursion is not scored; wait for maintainer interest"
+      "checked_at": "2026-12-25",
+      "result": "Opened PR repo-assist/fix-unlabeled-jumps-cs-go (C#/Go unlabeled break/continue now free). Earlier Repo Assist PRs #774,#776-#782 merged",
+      "follow_up": "Known divergences: Python/Rust boolean ops, Rust labeled break, JS/TS catch flat"
     },
     {
       "area": "dependencies",
       "checked_at": "2026-12-25",
-      "result": "#766 #767 #773 CI Gate ok; #772 build fails, no comment on it",
-      "follow_up": "#772 needs #773 parser bump together; suggest grouping typescript-eslint"
+      "result": "Dependabot #766 #767 #772 #773 merged; outdated only major tree-sitter and TypeScript 7 bumps, @types/vscode",
+      "follow_up": "majors need maintainer approval"
     },
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-25",
-      "result": "8 open PRs (#774 #776-#782): no conflicts with main, no comments, no failing checks; only CodeQL listed",
-      "follow_up": "recheck on main changes"
+      "result": "only new fix-unlabeled-jumps PR open; #785 is release-please",
+      "follow_up": "recheck CI on it"
     }
   ],
   "completed_actions": [],
