@@ -158,6 +158,25 @@ export function hasLabelChild(node: Parser.SyntaxNode, labelTypes: string | read
 }
 
 /**
+ * Returns true if any named child of `node` has the given type.
+ *
+ * Scans by index because `namedChildren` allocates an array. Use this instead
+ * of `firstNamedChild` where comments (also named nodes) may come first.
+ *
+ * @param node - The syntax node whose named children are scanned
+ * @param type - The node type to look for
+ * @returns true if a named child of that type exists
+ */
+export function hasNamedChildOfType(node: Parser.SyntaxNode, type: string): boolean {
+  for (let i = 0; i < node.namedChildCount; i++) {
+    if (node.namedChild(i)?.type === type) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Walks up from `node` to find the name of the nearest enclosing type
  * declaration (class, struct, interface, record, or enum), returning `null`
  * if no such ancestor exists (e.g. top-level local functions).
