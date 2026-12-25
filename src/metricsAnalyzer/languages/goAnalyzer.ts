@@ -11,7 +11,7 @@
 
 import Parser from "tree-sitter";
 import Go from "tree-sitter-go";
-import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, hasLabelChild, ComplexityAccumulator } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, hasLabelChild, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 
 // Module-level singleton: parser initialization is expensive, so we reuse one instance per language.
 const _parser = new Parser();
@@ -130,7 +130,7 @@ export class GoMetricsAnalyzer {
    */
   public analyzeFunctions(sourceText: string): GoFunctionMetrics[] {
     this.sourceText = sourceText;
-    const tree = this.parser.parse(sourceText);
+    const tree = parseSource(this.parser, sourceText);
     const functions: GoFunctionMetrics[] = [];
 
     const visit = (node: Parser.SyntaxNode) => {
