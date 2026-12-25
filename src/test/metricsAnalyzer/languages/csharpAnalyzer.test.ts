@@ -68,9 +68,9 @@ suite("CSharp Metrics Analyzer Tests", () => {
 
       assert.strictEqual(results.length, 1);
       assert.strictEqual(results[0].name, "Test.Process");
-      // Expected complexity: if(1) + for(+1+1=2) + nested if(+1+2=3) + continue(flat+1) = 7
-      assert.strictEqual(results[0].complexity, 7);
-      assert.strictEqual(results[0].details.length, 4);
+      // Expected complexity: if(1) + for(+1+1=2) + nested if(+1+2=3) = 6; unlabeled continue is free
+      assert.strictEqual(results[0].complexity, 6);
+      assert.strictEqual(results[0].details.length, 3);
     });
   });
 
@@ -88,12 +88,9 @@ suite("CSharp Metrics Analyzer Tests", () => {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      assert.strictEqual(results[0].complexity, 2);
+      assert.strictEqual(results[0].complexity, 1);
+      assert.strictEqual(results[0].details.length, 1);
       assert.strictEqual(results[0].details[0].reason, "while loop");
-      assert.strictEqual(
-        results[0].details[1].reason,
-        "break statement (nested)"
-      );
     });
 
     test("should handle for loops", () => {
@@ -387,8 +384,8 @@ suite("CSharp Metrics Analyzer Tests", () => {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      // for (1) + nested if (+1+1=2) + continue (flat+1) = 4
-      assert.strictEqual(results[0].complexity, 4);
+      // for (1) + nested if (+1+1=2) = 3; unlabeled continue is free
+      assert.strictEqual(results[0].complexity, 3);
     });
 
     test("should handle break in nested context", () => {
@@ -406,8 +403,8 @@ suite("CSharp Metrics Analyzer Tests", () => {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      // while (1) + nested if (+1+1=2) + break (flat+1) = 4
-      assert.strictEqual(results[0].complexity, 4);
+      // while (1) + nested if (+1+1=2) = 3; unlabeled break is free
+      assert.strictEqual(results[0].complexity, 3);
     });
   });
 
@@ -665,7 +662,7 @@ suite("CSharp Metrics Analyzer Tests", () => {
       assert.ok(outerMethod);
       assert.ok(innerMethod);
       assert.strictEqual(outerMethod.complexity, 1);
-      assert.strictEqual(innerMethod.complexity, 2); // while loop (1) + break flat (1)
+      assert.strictEqual(innerMethod.complexity, 1); // while loop (1); unlabeled break is free
     });
   });
 
@@ -704,7 +701,7 @@ suite("CSharp Metrics Analyzer Tests", () => {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      assert.strictEqual(results[0].details.length, 4);
+      assert.strictEqual(results[0].details.length, 3);
 
       // Find details by reason to check nesting levels
       const ifDetail = results[0].details.find(
@@ -716,14 +713,10 @@ suite("CSharp Metrics Analyzer Tests", () => {
       const nestedIfDetail = results[0].details.filter(
         (d) => d.reason === "if statement"
       )[1];
-      const breakDetail = results[0].details.find(
-        (d) => d.reason === "break statement (nested)"
-      );
 
       assert.strictEqual(ifDetail?.nesting, 0);
       assert.strictEqual(whileDetail?.nesting, 1);
       assert.strictEqual(nestedIfDetail?.nesting, 2);
-      assert.strictEqual(breakDetail?.nesting, 3);
     });
   });
 
