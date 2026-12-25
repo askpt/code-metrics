@@ -88,6 +88,14 @@ export class RustMetricsAnalyzer {
     "closure_expression",
   ]);
 
+  /** Node types whose increment is never scaled by the nesting level. */
+  private static readonly FLAT_TYPES: ReadonlySet<string> = new Set([
+    "else_clause",
+    "binary_expression",
+    "break_expression",
+    "continue_expression",
+  ]);
+
   /** Accumulates nesting level, running complexity total, and details for the current function */
   private acc = new ComplexityAccumulator();
   /** The source code text being analyzed */
@@ -274,10 +282,11 @@ export class RustMetricsAnalyzer {
 
   /**
    * Returns the nesting penalty for a node's structural increment.
-   * Else/else-if clauses are counted as a flat +1 without nesting penalty.
+   * Else/else-if clauses, logical operator sequences and labeled jumps are
+   * counted as a flat +1 without nesting penalty.
    */
   private getNestingPenalty(node: Parser.SyntaxNode): number {
-    return node.type === "else_clause" ? 0 : this.acc.nesting;
+    return RustMetricsAnalyzer.FLAT_TYPES.has(node.type) ? 0 : this.acc.nesting;
   }
 
   /**

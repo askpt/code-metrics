@@ -2055,7 +2055,7 @@ fn loops() {
 `;
       const results = RustMetricsAnalyzer.analyzeFile(sourceCode);
       assert.strictEqual(results.length, 1);
-      assert.strictEqual(results[0].complexity, 11);
+      assert.strictEqual(results[0].complexity, 7);
       assert.ok(
         results[0].details.some(
           (d: UnifiedMetricsDetail) => d.reason === "labeled break"
@@ -4228,6 +4228,26 @@ class A {
       );
       assert.strictEqual(results.length, 1, "should analyze exactly one Rust function");
       assert.strictEqual(results[0].complexity, 2, "Rust a&&b||c should count as 2");
+    });
+
+    it("Rust: logical operators have no nesting penalty", () => {
+      const results = MetricsAnalyzerFactory.analyzeFile(
+        "fn foo(a: bool, b: bool) { while a { while a { let x = a && b || a; } } }",
+        "rust"
+      );
+      assert.strictEqual(results.length, 1, "should analyze exactly one Rust function");
+      // while +1, nested while +2, && +1, || +1
+      assert.strictEqual(results[0].complexity, 5);
+    });
+
+    it("Rust: labeled break and continue have no nesting penalty", () => {
+      const results = MetricsAnalyzerFactory.analyzeFile(
+        "fn foo(a: bool) { 'outer: loop { loop { if a { continue 'outer; } else { break 'outer; } } } }",
+        "rust"
+      );
+      assert.strictEqual(results.length, 1, "should analyze exactly one Rust function");
+      // loop +1, nested loop +2, if +3, continue +1, else +1, break +1
+      assert.strictEqual(results[0].complexity, 9);
     });
 
     it("C#: chained && counts once, not per pair", () => {
