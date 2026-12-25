@@ -242,7 +242,11 @@ export class JavaMetricsAnalyzer {
 
     if (elseBranchNode !== null) {
       // Comments may sit on either side of the keyword, so search for it by type.
-      const elseToken = node.children.find((child) => child.type === "else");
+      // Walk siblings back from the branch to avoid the array allocation from node.children.
+      let elseToken = elseBranchNode.previousSibling;
+      while (elseToken !== null && elseToken.type !== "else") {
+        elseToken = elseToken.previousSibling;
+      }
       if (elseToken) {
         const reason = elseBranchNode.type === "if_statement" ? "else if clause" : "else clause";
         this.acc.addDetail(1, reason, elseToken.startPosition.row, elseToken.startPosition.column);
