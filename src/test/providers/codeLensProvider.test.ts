@@ -271,6 +271,31 @@ suite("Metrics Code Lens Provider Tests", () => {
       vscode.workspace.getConfiguration = originalGetConfig;
     });
 
+    test("should let a `**/` segment match zero directories", async () => {
+      mockDocument = createMockDocument(
+        "csharp",
+        "public class Test { public void Method() { if (true) return; } }",
+        "/path/to/legacy/test.cs"
+      );
+
+      const mockConfig = createMockConfiguration({
+        enabled: true,
+        showCodeLens: true,
+        excludePatterns: ["**/legacy/**/*.cs"],
+        warningThreshold: 10,
+        threshold: 15,
+      });
+
+      const originalGetConfig = vscode.workspace.getConfiguration;
+      vscode.workspace.getConfiguration = () => mockConfig;
+
+      const result = await provider.provideCodeLenses(mockDocument, mockToken);
+
+      assert.strictEqual(result.length, 0);
+
+      vscode.workspace.getConfiguration = originalGetConfig;
+    });
+
     test("should not exclude files that do not match exclude patterns", async () => {
       mockDocument = createMockDocument(
         "csharp",

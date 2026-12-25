@@ -77,7 +77,7 @@ Review heuristics that follow from this table:
 - Reason strings are part of the contract: unit tests assert on them (`"else if clause"`,
   `"labeled break statement"`, `"binary && operator"`). A renamed reason is a behavior change.
 
-## 5. Probe template (run after `npm run compile`)
+## 5. Probe template (run after `pnpm run compile`)
 
 Write the snippet to `$TMPDIR/probe.js` and run `node $TMPDIR/probe.js` from the repo root. Keep
 one construct per function so the details line up across languages.

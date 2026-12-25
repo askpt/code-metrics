@@ -31,12 +31,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22.x
-          cache: 'npm'
-      - run: npm ci
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
       - name: Cache VS Code test binary
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -44,13 +46,13 @@ jobs:
           key: vscode-test-${{ runner.os }}-${{ hashFiles('.vscode-test.mjs') }}
           restore-keys: |
             vscode-test-${{ runner.os }}-
-      - run: xvfb-run -a npm run test:coverage
+      - run: xvfb-run -a pnpm run test:coverage
         if: runner.os == 'Linux'
       # On non-Linux, run unit tests directly (test:unit already compiles)
       # and skip lint (OS-agnostic; already run on Linux via test:coverage).
-      - run: npm run test:unit
+      - run: pnpm run test:unit
         if: runner.os != 'Linux'
-      - run: npm run test:vscode
+      - run: pnpm run test:vscode
         if: runner.os != 'Linux'
       - name: Upload coverage to Codecov
         if: runner.os == 'Linux'

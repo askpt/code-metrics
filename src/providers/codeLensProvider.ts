@@ -51,10 +51,13 @@ function compileExcludePattern(
 
   if (isFullPath) {
     const regexPattern = normalized
+      // A whole-segment `**/` also matches zero directories.
+      .replace(/(?<![^/])\*\*\//g, "\x00DIRS\x00")
       .replace(/\*\*/g, "\x00DS\x00")
       .replace(/\*/g, "\x00S\x00")
       .replace(/\?/g, "\x00Q\x00")
       .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\x00DIRS\x00/g, "(?:.*/)?")
       .replace(/\x00DS\x00/g, ".*")
       .replace(/\x00S\x00/g, "[^/]*")
       .replace(/\x00Q\x00/g, "[^/]");
