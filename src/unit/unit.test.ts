@@ -2497,33 +2497,14 @@ public class Test {
       assert.ok(ternaryDetail, "ternary operator should add complexity");
     });
 
-    it("should count continue statements in nested context", () => {
-      const sourceCode = `
-public class Test {
-    public void SkipNegatives(int[] items) {
-        for (int i = 0; i < items.Length; i++) {
-            if (items[i] < 0) {
-                continue;
-            }
-            Console.WriteLine(items[i]);
-        }
-    }
-}
-`;
-      const results = CSharpMetricsAnalyzer.analyzeFile(sourceCode);
-      assert.strictEqual(results.length, 1);
-      assert.ok(results[0].complexity > 0);
-      const continueDetail = results[0].details.find((d: UnifiedMetricsDetail) =>
-        d.reason === "continue statement (nested)"
-      );
-      assert.ok(continueDetail, "continue in nested context should add complexity");
-    });
-
-    it("should count break statements in nested context", () => {
+    it("should not count unlabeled continue/break in nested context", () => {
       const sourceCode = `
 public class Test {
     public int FindFirst(int[] items, int target) {
         for (int i = 0; i < items.Length; i++) {
+            if (items[i] < 0) {
+                continue;
+            }
             if (items[i] == target) {
                 break;
             }
@@ -2534,11 +2515,28 @@ public class Test {
 `;
       const results = CSharpMetricsAnalyzer.analyzeFile(sourceCode);
       assert.strictEqual(results.length, 1);
-      assert.ok(results[0].complexity > 0);
-      const breakDetail = results[0].details.find((d: UnifiedMetricsDetail) =>
-        d.reason === "break statement (nested)"
+      assert.strictEqual(results[0].complexity, 5, "for(1) + if(2) + if(2); unlabeled jumps are free");
+      assert.deepStrictEqual(
+        results[0].details.map((d: UnifiedMetricsDetail) => d.reason),
+        ["for loop", "if statement", "if statement"]
       );
-      assert.ok(breakDetail, "break in nested context should add complexity");
+    });
+
+    it("should not count unlabeled break inside a switch section", () => {
+      const sourceCode = `
+public class Test {
+    public void F(int x) {
+        switch (x) {
+            case 1:
+                break;
+            default:
+                break;
+        }
+    }
+}
+`;
+      const results = CSharpMetricsAnalyzer.analyzeFile(sourceCode);
+      assert.strictEqual(results[0].complexity, 1, "only the switch counts");
     });
 
     it("should count try/catch blocks correctly", () => {
@@ -3114,41 +3112,18 @@ outer:
       assert.ok(detail, "labeled continue should add complexity");
     });
 
-    it("should count an unlabeled break nested inside a for/if as 'break statement (nested)'", () => {
-      // Exercises the getComplexityIncrement/getComplexityReason branches for
-      // break_statement where hasLabel() is false but nesting > 0.
+    it("should not count unlabeled break/continue nested inside a for/if", () => {
       const sourceCode = `
 package main
 
-func findFirst(items []int) int {
-	for i := 0; i < len(items); i++ {
-		if items[i] > 0 {
-			break
-		}
-	}
-	return -1
-}
-`;
-      const results = GoMetricsAnalyzer.analyzeFile(sourceCode);
-      assert.strictEqual(results.length, 1);
-      const detail = results[0].details.find((d: UnifiedMetricsDetail) =>
-        d.reason === "break statement (nested)"
-      );
-      assert.ok(detail, "unlabeled nested break should add complexity with the 'nested' reason");
-      assert.strictEqual(detail!.increment, 3, "break nested two levels deep adds 1 + nesting(2)");
-    });
-
-    it("should count an unlabeled continue nested inside a for/if as 'continue statement (nested)'", () => {
-      // Exercises the getComplexityIncrement/getComplexityReason branches for
-      // continue_statement where hasLabel() is false but nesting > 0.
-      const sourceCode = `
-package main
-
-func sumPositives(items []int) int {
+func scan(items []int) int {
 	total := 0
 	for i := 0; i < len(items); i++ {
 		if items[i] < 0 {
 			continue
+		}
+		if items[i] > 100 {
+			break
 		}
 		total += items[i]
 	}
@@ -3157,11 +3132,11 @@ func sumPositives(items []int) int {
 `;
       const results = GoMetricsAnalyzer.analyzeFile(sourceCode);
       assert.strictEqual(results.length, 1);
-      const detail = results[0].details.find((d: UnifiedMetricsDetail) =>
-        d.reason === "continue statement (nested)"
+      assert.strictEqual(results[0].complexity, 5, "for(1) + if(2) + if(2); unlabeled jumps are free");
+      assert.deepStrictEqual(
+        results[0].details.map((d: UnifiedMetricsDetail) => d.reason),
+        ["for loop", "if statement", "if statement"]
       );
-      assert.ok(detail, "unlabeled nested continue should add complexity with the 'nested' reason");
-      assert.strictEqual(detail!.increment, 3, "continue nested two levels deep adds 1 + nesting(2)");
     });
 
     it("should skip a function declaration without a body (e.g. assembly/cgo stub)", () => {

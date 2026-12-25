@@ -558,7 +558,7 @@ export class CSharpMetricsAnalyzer {
    * - Logical operators (&&, ||): +1 flat (no nesting penalty), deduplicated per chain
    * - Conditional expressions (ternary): +1 flat
    * - Nested constructs (lambdas in loops): +1 + nesting level
-   * - Jump statements in nested contexts: +1 flat
+   * - goto statements: +1 flat (unlabeled break/continue do not add complexity)
    *
    * @param node - The syntax node to evaluate
    * @returns The complexity increment (0 or positive integer)
@@ -603,11 +603,6 @@ export class CSharpMetricsAnalyzer {
       case "lambda_expression":
       case "anonymous_method_expression":
         return this.acc.nesting > 0 ? 1 + this.acc.nesting : 0;
-
-      // Continue and break in nested structures (flat +1)
-      case "continue_statement":
-      case "break_statement":
-        return this.acc.nesting > 0 ? 1 : 0;
 
       // Goto statements (flat +1)
       case "goto_statement":
@@ -931,10 +926,6 @@ export class CSharpMetricsAnalyzer {
         return "lambda expression (nested)";
       case "anonymous_method_expression":
         return "anonymous method (nested)";
-      case "continue_statement":
-        return "continue statement (nested)";
-      case "break_statement":
-        return "break statement (nested)";
       case "goto_statement":
         return "goto statement";
       case "ERROR":

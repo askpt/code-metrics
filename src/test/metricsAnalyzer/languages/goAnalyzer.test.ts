@@ -68,9 +68,9 @@ func Process(value int) string {
 
       assert.strictEqual(results.length, 1);
       assert.strictEqual(results[0].name, "Process");
-      // Expected complexity: if(1) + for(2) + nested if(3) + nested continue(4) = 10
-      assert.strictEqual(results[0].complexity, 10);
-      assert.strictEqual(results[0].details.length, 4);
+      // Expected complexity: if(1) + for(2) + nested if(3) = 6; unlabeled continue is free
+      assert.strictEqual(results[0].complexity, 6);
+      assert.strictEqual(results[0].details.length, 3);
     });
 
     test("should analyze multiple functions in same file", () => {
@@ -147,8 +147,8 @@ func InfiniteLoop() {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      // for(1) + nested break(2) = 3
-      assert.strictEqual(results[0].complexity, 3);
+      // for(1) = 1; unlabeled break is free
+      assert.strictEqual(results[0].complexity, 1);
     });
 
     test("should handle while-style for loops", () => {
@@ -164,8 +164,8 @@ func WhileStyleLoop(condition bool) {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      // for(1) + nested break(2) = 3
-      assert.strictEqual(results[0].complexity, 3);
+      // for(1) = 1; unlabeled break is free
+      assert.strictEqual(results[0].complexity, 1);
     });
 
     test("should handle expression switch statements", () => {
@@ -513,8 +513,8 @@ func NestedBreak() {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      // for(1) + if(2) + nested break(3) = 6
-      assert.strictEqual(results[0].complexity, 6);
+      // for(1) + if(2) = 3; unlabeled break is free
+      assert.strictEqual(results[0].complexity, 3);
     });
 
     test("should handle continue in nested context", () => {
@@ -532,8 +532,8 @@ func NestedContinue() {
 
       const results = analyzer.analyzeFunctions(sourceCode);
 
-      // for(1) + if(2) + nested continue(3) = 6
-      assert.strictEqual(results[0].complexity, 6);
+      // for(1) + if(2) = 3; unlabeled continue is free
+      assert.strictEqual(results[0].complexity, 3);
     });
   });
 
@@ -726,8 +726,8 @@ func ProcessData(items []int, includeNegatives bool) []int {
       const results = analyzer.analyzeFunctions(sourceCode);
 
       assert.strictEqual(results.length, 1);
-      // for(1) + if(2) + else if(1) + &&(1 flat) + else(1) + continue(3) + if(1) + else if(1) = 11
-      assert.strictEqual(results[0].complexity, 11);
+      // for(1) + if(2) + else if(1) + &&(1 flat) + else(1) + if(1) + else if(1) = 8; unlabeled continue is free
+      assert.strictEqual(results[0].complexity, 8);
     });
 
     test("should skip a function declaration without a body (e.g. assembly/cgo stub)", () => {
