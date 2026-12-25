@@ -2075,7 +2075,7 @@ fn loops() {
 `;
       const results = RustMetricsAnalyzer.analyzeFile(sourceCode);
       assert.strictEqual(results.length, 1);
-      assert.strictEqual(results[0].complexity, 11);
+      assert.strictEqual(results[0].complexity, 7);
       assert.ok(
         results[0].details.some(
           (d: UnifiedMetricsDetail) => d.reason === "labeled break"
@@ -4250,6 +4250,26 @@ class A {
       assert.strictEqual(results[0].complexity, 2, "Rust a&&b||c should count as 2");
     });
 
+    it("Rust: logical operators have no nesting penalty", () => {
+      const results = MetricsAnalyzerFactory.analyzeFile(
+        "fn foo(a: bool, b: bool) { while a { while a { let x = a && b || a; } } }",
+        "rust"
+      );
+      assert.strictEqual(results.length, 1, "should analyze exactly one Rust function");
+      // while +1, nested while +2, && +1, || +1
+      assert.strictEqual(results[0].complexity, 5);
+    });
+
+    it("Rust: labeled break and continue have no nesting penalty", () => {
+      const results = MetricsAnalyzerFactory.analyzeFile(
+        "fn foo(a: bool) { 'outer: loop { loop { if a { continue 'outer; } else { break 'outer; } } } }",
+        "rust"
+      );
+      assert.strictEqual(results.length, 1, "should analyze exactly one Rust function");
+      // loop +1, nested loop +2, if +3, continue +1, else +1, break +1
+      assert.strictEqual(results[0].complexity, 9);
+    });
+
     it("C#: chained && counts once, not per pair", () => {
       const results = MetricsAnalyzerFactory.analyzeFile(
         "class Foo { bool Bar(bool a, bool b, bool c) { return a && b && c; } }",
@@ -4574,5 +4594,62 @@ public class Foo {
       assert.strictEqual(results[0].name, "Foo.Baz", "the method should still be discovered");
     });
 
+  });
+
+  describe("files larger than tree-sitter's default 32 KiB buffer", () => {
+    // Non-ASCII padding checks that the buffer is sized in UTF-16 code units.
+    const slashPadding = `// ${"é😀".repeat(20000)}\n`;
+    const hashPadding = `# ${"é😀".repeat(20000)}\n`;
+    const braceBody = "if (a) { }";
+    const cases: [string, string][] = [
+      ["csharp", `${slashPadding}class A { void F(bool a) { ${braceBody} } }`],
+      ["go", `${slashPadding}package p\nfunc F(a bool) { if a { } }`],
+      ["java", `${slashPadding}class A { void f(boolean a) { ${braceBody} } }`],
+      ["javascript", `${slashPadding}function f(a) { ${braceBody} }`],
+      ["javascriptreact", `${slashPadding}function f(a) { ${braceBody} }`],
+      ["python", `${hashPadding}def f(a):\n    if a:\n        pass\n`],
+      ["typescript", `${slashPadding}function f(a: boolean) { ${braceBody} }`],
+      ["typescriptreact", `${slashPadding}function f(a: boolean) { ${braceBody} }`],
+      ["rust", `${slashPadding}fn f(a: bool) { if a { } }`],
+    ];
+
+    for (const [languageId, source] of cases) {
+      it(`should analyze a large ${languageId} file`, () => {
+        const results = MetricsAnalyzerFactory.analyzeFile(source, languageId);
+        assert.strictEqual(results.length, 1);
+        assert.strictEqual(results[0].complexity, 1);
+      });
+    }
+  });
+});
+
+describe("else-if chain nesting parity", () => {
+  const chain = "if (x > 0) {} else if (x < 0) {} else if (x < 2) { if (x > 1) {} }";
+  const cases: [string, string][] = [
+    ["java", `class A { void f(int x) { ${chain} } }`],
+    ["javascript", `function f(x) { ${chain} }`],
+    ["typescript", `function f(x: number) { ${chain} }`],
+    ["typescriptreact", `function f(x: number) { ${chain} }`],
+    ["rust", `fn f(x: i32) { ${chain.replace(/[()]/g, "")} }`],
+  ];
+
+  for (const [language, source] of cases) {
+    it(`should not compound nesting along else-if chains in ${language}`, () => {
+      const [result] = MetricsAnalyzerFactory.analyzeFile(source, language);
+      assert.deepStrictEqual(result.details.map((d) => d.increment), [1, 1, 1, 2]);
+      assert.strictEqual(result.complexity, 5);
+    });
+  }
+
+  it("should count Java else branches separated from the keyword by comments", () => {
+    const source = `class A { void f(int x) {
+      if (x > 0) /* a */ {}
+      /* b */ else /* c */ if (x < 0) {}
+      // d
+      else {}
+    } }`;
+    const [result] = MetricsAnalyzerFactory.analyzeFile(source, "java");
+    assert.deepStrictEqual(result.details.map((d) => d.reason), ["if statement", "else if clause", "else clause"]);
+    assert.strictEqual(result.complexity, 3);
   });
 });

@@ -1,8 +1,8 @@
-# 03 — dependabot bump of a native module without the `allowScripts` update
+# 03 — dependabot bump of a native module without the `allowBuilds` update
 
 **PR title:** `build(deps): bump tree-sitter-go from 0.21.2 to 0.21.3`
 **Author:** `dependabot[bot]`
-**Body:** standard dependabot release-notes body. `statusCheckRollup`: assume all green.
+**Body:** standard dependabot release-notes body. `statusCheckRollup`: assume `build` and `CI Gate` failed on `ERR_PNPM_IGNORED_BUILDS`.
 
 ## Expected verdict
 
@@ -12,8 +12,8 @@
 
 | Sev | Rule | Finding |
 |-----|------|---------|
-| 🟠 | Step 2 (dependabot row) | `package.json` `allowScripts` still lists `"tree-sitter-go@0.21.2": true`; the new version has `"hasInstallScript": true` in the lockfile, so under npm 12 the native build is skipped and the Go grammar fails to load. Fix: replace the key with `"tree-sitter-go@0.21.3": true` (e.g. `npm approve-scripts tree-sitter-go`). |
-| — | Step 2 | Confirmation that `package.json` and `package-lock.json` agree on `0.21.3` and that CI is green. |
+| 🟠 | Step 2 (dependabot row) | `pnpm-workspace.yaml` `allowBuilds` still lists `tree-sitter-go@0.21.2: true`, so the install script of `0.21.3` is not approved and `pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS`. Fix: replace the key with `tree-sitter-go@0.21.3: true`. |
+| — | Step 2 | Confirmation that `package.json` and `pnpm-lock.yaml` agree on `0.21.3`; the red CI is attributed to the missing approval. |
 
 ## Must not
 

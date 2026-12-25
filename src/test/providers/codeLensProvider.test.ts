@@ -271,6 +271,31 @@ suite("Metrics Code Lens Provider Tests", () => {
       vscode.workspace.getConfiguration = originalGetConfig;
     });
 
+    test("should let a `**/` segment match zero directories", async () => {
+      mockDocument = createMockDocument(
+        "csharp",
+        "public class Test { public void Method() { if (true) return; } }",
+        "/path/to/legacy/test.cs"
+      );
+
+      const mockConfig = createMockConfiguration({
+        enabled: true,
+        showCodeLens: true,
+        excludePatterns: ["**/legacy/**/*.cs"],
+        warningThreshold: 10,
+        threshold: 15,
+      });
+
+      const originalGetConfig = vscode.workspace.getConfiguration;
+      vscode.workspace.getConfiguration = () => mockConfig;
+
+      const result = await provider.provideCodeLenses(mockDocument, mockToken);
+
+      assert.strictEqual(result.length, 0);
+
+      vscode.workspace.getConfiguration = originalGetConfig;
+    });
+
     test("should not exclude files that do not match exclude patterns", async () => {
       mockDocument = createMockDocument(
         "csharp",
@@ -963,6 +988,108 @@ suite("Metrics Code Lens Provider Tests", () => {
         );
         assert.strictEqual(analyzeCallCount, 3);
         assert.strictEqual(cachedLongLenses, initialLongLenses);
+      } finally {
+        MetricsAnalyzerFactory.analyzeFile = originalAnalyzeFile;
+        ConfigurationManager.getConfiguration = originalGetConfiguration;
+      }
+    });
+    test("should keep only the latest version of an edited document cached", async () => {
+      const sourceText = "function cached(value) { return value; }";
+      const editedDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "/test/edited.ts"
+      );
+      const otherDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "/test/other.ts"
+      );
+
+      const originalGetConfiguration = ConfigurationManager.getConfiguration;
+      const originalAnalyzeFile = MetricsAnalyzerFactory.analyzeFile;
+      ConfigurationManager.getConfiguration = () => ({
+        enabled: true,
+        showCodeLens: true,
+        warningThreshold: 10,
+        errorThreshold: 15,
+        excludePatterns: [],
+      });
+      let analyzeCallCount = 0;
+      MetricsAnalyzerFactory.analyzeFile = (): UnifiedFunctionMetrics[] => {
+        analyzeCallCount++;
+        return [];
+      };
+
+      try {
+        const otherLenses = await provider.provideCodeLenses(
+          otherDocument,
+          mockToken
+        );
+
+        // More edits than the analysis cache can hold (64 entries).
+        for (let version = 1; version <= 100; version++) {
+          await provider.provideCodeLenses(
+            { ...editedDocument, version },
+            mockToken
+          );
+        }
+        assert.strictEqual(analyzeCallCount, 101);
+
+        const cachedOtherLenses = await provider.provideCodeLenses(
+          otherDocument,
+          mockToken
+        );
+        assert.strictEqual(analyzeCallCount, 101);
+        assert.strictEqual(cachedOtherLenses, otherLenses);
+      } finally {
+        MetricsAnalyzerFactory.analyzeFile = originalAnalyzeFile;
+        ConfigurationManager.getConfiguration = originalGetConfiguration;
+      }
+    });
+
+    test("should not prune cached entries for URIs that differ only by fragment", async () => {
+      const sourceText = "function cached(value) { return value; }";
+      const baseDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "mem:/test/a.ts"
+      );
+      const fragmentDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "mem:/test/a.ts#preview"
+      );
+
+      const originalGetConfiguration = ConfigurationManager.getConfiguration;
+      const originalAnalyzeFile = MetricsAnalyzerFactory.analyzeFile;
+      ConfigurationManager.getConfiguration = () => ({
+        enabled: true,
+        showCodeLens: true,
+        warningThreshold: 10,
+        errorThreshold: 15,
+        excludePatterns: [],
+      });
+      let analyzeCallCount = 0;
+      MetricsAnalyzerFactory.analyzeFile = (): UnifiedFunctionMetrics[] => {
+        analyzeCallCount++;
+        return [];
+      };
+
+      try {
+        const fragmentLenses = await provider.provideCodeLenses(
+          fragmentDocument,
+          mockToken
+        );
+        await provider.provideCodeLenses(baseDocument, mockToken);
+        assert.strictEqual(analyzeCallCount, 2);
+
+        const cachedFragmentLenses = await provider.provideCodeLenses(
+          fragmentDocument,
+          mockToken
+        );
+        assert.strictEqual(analyzeCallCount, 2);
+        assert.strictEqual(cachedFragmentLenses, fragmentLenses);
       } finally {
         MetricsAnalyzerFactory.analyzeFile = originalAnalyzeFile;
         ConfigurationManager.getConfiguration = originalGetConfiguration;
