@@ -108,7 +108,7 @@ suite("Metrics Analyzer Factory Tests", () => {
 
       assert.strictEqual(addFunction.complexity, 0);
       assert.strictEqual(divideFunction.complexity, 1); // if statement
-      assert.strictEqual(processFunction.complexity, 6); // if(1) + ||(flat+1) + foreach(1) + nested if(+1+1=2) + continue(flat+1)
+      assert.strictEqual(processFunction.complexity, 5); // if(1) + ||(flat+1) + foreach(1) + nested if(+1+1=2); unlabeled continue is free
     });
 
     test("should handle C# code with logical operators", () => {
@@ -260,7 +260,7 @@ suite("Metrics Analyzer Factory Tests", () => {
 
       const results = MetricsAnalyzerFactory.analyzeFile(sourceCode, "csharp");
 
-      assert.strictEqual(results[0].details.length, 4);
+      assert.strictEqual(results[0].details.length, 3);
 
       // Find details and verify nesting is preserved
       const sortedDetails = results[0].details.sort(
@@ -270,7 +270,6 @@ suite("Metrics Analyzer Factory Tests", () => {
       assert.strictEqual(sortedDetails[0].nesting, 0); // outer if
       assert.strictEqual(sortedDetails[1].nesting, 1); // while
       assert.strictEqual(sortedDetails[2].nesting, 2); // inner if
-      assert.strictEqual(sortedDetails[3].nesting, 3); // break
     });
   });
 
@@ -600,8 +599,8 @@ func ProcessNumbers(numbers []int) string {
 
       assert.strictEqual(addFunction.complexity, 0);
       assert.strictEqual(divideFunction.complexity, 1); // if statement
-      // if(1) + ||(1 flat) + for(1) + nested if(2) + nested continue(3) = 8
-      assert.strictEqual(processFunction.complexity, 8);
+      // if(1) + ||(1 flat) + for(1) + nested if(2); unlabeled continue is free = 5
+      assert.strictEqual(processFunction.complexity, 5);
     });
 
     test("should handle Go code with logical operators", () => {

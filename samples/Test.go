@@ -52,7 +52,7 @@ func ProcessData(numbers []int, includeNegatives bool) []string {
 		} else if includeNegatives && number < 0 { // +1 for if, +1 for &&
 			result = append(result, fmt.Sprintf("(%d)", -number))
 		} else {
-			continue // +1 (nested)
+			continue // unlabeled jumps add nothing
 		}
 	}
 

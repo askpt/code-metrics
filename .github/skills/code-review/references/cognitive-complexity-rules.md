@@ -36,7 +36,6 @@ finding when a diff moves one analyzer away from the convention the others share
 | Python nested `def` is reported as its own function; the enclosing function is not penalized | Python |
 | Go `recover()` call is the `catch` analogue: flat `+1`, no nesting increment | Go |
 | C# `try_statement` scores `1 + nesting` (baseline says none) and bumps nesting, so its `catch` sits one level deeper | C# |
-| Unlabeled `break` / `continue` inside a nested construct: C# flat `+1`, Go `1 + nesting` | C#, Go (Java, JS/TS, Python, Rust score 0, matching the baseline) |
 | `??` is treated as a boolean operator run | JS/TS |
 | C# scans `ERROR` and malformed-declaration nodes with regexes to recover complexity hidden by preprocessor directives | C# |
 | Nobody scores recursion | all |
@@ -60,7 +59,7 @@ same-operator chains counted once via `isOutermostInSameOperatorChain`.
 
 | Analyzer | Structural increment source | Flat / special cases | Else handling |
 |----------|-----------------------------|----------------------|---------------|
-| `csharpAnalyzer.ts` | `switch` in `getComplexityIncrement` (`NESTING_TYPES` is separate — keep both in sync) | `conditional_expression`, `goto_statement` flat; `break`/`continue` flat when nested; `ERROR`/`field_declaration` heuristics | `visitElseBranch` |
+| `csharpAnalyzer.ts` | `switch` in `getComplexityIncrement` (`NESTING_TYPES` is separate — keep both in sync) | `conditional_expression`, `goto_statement` flat; `ERROR`/`field_declaration` heuristics | `visitElseBranch` |
 | `goAnalyzer.ts` | `switch` in `getComplexityIncrement` (+ `NESTING_TYPES`) | `goto_statement`, labeled jumps, `recover()` flat | `visitAlternative` — `if_statement.alternative` field, no `else_clause` node |
 | `javaAnalyzer.ts` | `NESTING_TYPES` membership ⇒ `1 + nesting` (single source of truth) | `ternary_expression`, labeled jumps flat | `else` token located in `visit` |
 | `jsLikeAnalyzer.ts` (JS, TS, JSX, TSX) | `switch` in `getComplexityIncrement` (+ `NESTING_TYPES`) | `else_clause`, `catch_clause`, `ternary_expression`, labeled jumps flat; nested functions scored in `analyzeNode` via `NESTED_FUNCTION_TYPES` | `else_clause` + skip of inner `if_statement` self-increment |

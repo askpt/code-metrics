@@ -407,8 +407,7 @@ export class GoMetricsAnalyzer {
    * - Recover calls (similar to catch): +1 flat
    * - Logical operators (&&, ||): +1 flat per distinct sequence (no nesting penalty)
    * - Nested closures (func literals in nested context): +1 + nesting level
-   * - Labeled break/continue statements: +1 flat
-   * - Non-labeled break/continue when nested: +1 + nesting level
+   * - Labeled break/continue statements: +1 flat (unlabeled ones add nothing)
    * - Goto statements: +1 flat
    *
    * @param node - The syntax node to evaluate
@@ -447,14 +446,9 @@ export class GoMetricsAnalyzer {
       // Break/continue statements
       case "break_statement":
       case "continue_statement":
-        // Labeled break/continue are flat +1, matching goto_statement below and
-        // the Java/JS/TS/Rust analyzers (jump-to-label is nesting-neutral per the
-        // SonarSource spec, unlike structural nesting constructs).
-        if (hasLabelChild(node, "label_name")) {
-          return 1;
-        }
-        // Non-labeled break/continue in nested structures (+1 + nesting)
-        return this.acc.nesting > 0 ? 1 + this.acc.nesting : 0;
+        // Only labeled jumps add complexity, flat +1 like goto_statement below
+        // and the Java/JS/TS/Rust analyzers; unlabeled break/continue are free.
+        return hasLabelChild(node, "label_name") ? 1 : 0;
 
       // Goto statements (+1 flat)
       case "goto_statement":
@@ -515,13 +509,9 @@ export class GoMetricsAnalyzer {
       case "func_literal":
         return "function literal (nested)";
       case "break_statement":
-        return hasLabelChild(node, "label_name")
-          ? "labeled break statement"
-          : "break statement (nested)";
+        return "labeled break statement";
       case "continue_statement":
-        return hasLabelChild(node, "label_name")
-          ? "labeled continue statement"
-          : "continue statement (nested)";
+        return "labeled continue statement";
       case "goto_statement":
         return "goto statement";
       case "call_expression":
