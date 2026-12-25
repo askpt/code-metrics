@@ -46,7 +46,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 **Environment Requirements:**
 
 - Node.js 22.x (verified working)
-- npm 10.9.x (verified working)
+- pnpm 12.x (`npm install -g pnpm@12`; exact version pinned in `package.json`)
 - VS Code for testing (extension development)
 
 **CRITICAL: Always run commands in this exact order for clean builds:**
@@ -54,7 +54,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 1. **Install Dependencies** (required first step):
 
    ```bash
-   npm install
+   pnpm install
    ```
 
    - Takes ~15-20 seconds
@@ -64,7 +64,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 2. **Compile TypeScript** (always required before testing):
 
    ```bash
-   npm run compile
+   pnpm run compile
    ```
 
    - Equivalent to: `tsc -p ./`
@@ -75,7 +75,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 3. **Lint Code** (recommended before commits):
 
    ```bash
-   npm run lint
+   pnpm run lint
    ```
 
    - Equivalent to: `eslint src`
@@ -85,7 +85,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 4. **Watch Mode** (for active development):
 
    ```bash
-   npm run watch
+   pnpm run watch
    ```
 
    - Equivalent to: `tsc -watch -p ./`
@@ -95,19 +95,19 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 
 5. **Run Tests** (network dependent - may fail in sandboxed environments):
    ```bash
-   npm test
+   pnpm test
    ```
-   - Equivalent to: `npm run pretest && vscode-test`
+   - Equivalent to: `pnpm run pretest && vscode-test`
    - Pretest runs compile + lint automatically
    - **KNOWN ISSUE**: Tests may fail with "getaddrinfo ENOTFOUND" in sandboxed environments due to VS Code download requirements
    - Tests work correctly in local/codespace environments with internet access
 
 **Common Build Issues & Solutions:**
 
-- If compilation fails, ensure TypeScript dependencies are installed: `npm install`
+- If compilation fails, ensure TypeScript dependencies are installed: `pnpm install`
 - If tests fail with network errors, this is expected in sandboxed environments
 - ESLint may require Node 16+ - we use Node 22.x which works correctly
-- Always clean compile before testing: `npm run compile`
+- Always clean compile before testing: `pnpm run compile`
 
 ## Project Architecture & Layout
 
@@ -131,7 +131,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 ├── .vscode/                     # VS Code workspace configuration
 │   ├── launch.json             # Debug configurations
 │   ├── settings.json           # Workspace settings (exclude out/)
-│   ├── tasks.json              # Default build task (npm watch)
+│   ├── tasks.json              # Default build task (pnpm watch)
 │   └── extensions.json         # Recommended extensions
 ├── src/                         # TypeScript source code
 │   ├── extension.ts            # Main extension entry point
@@ -143,7 +143,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 │   └── test/                   # Test files (mirrors src structure)
 ├── samples/                     # Sample files for testing
 ├── out/                         # Compiled JavaScript output
-├── package.json                # Extension manifest & npm scripts
+├── package.json                # Extension manifest & pnpm scripts
 ├── tsconfig.json               # TypeScript configuration
 ├── eslint.config.mjs           # ESLint configuration
 └── .editorconfig               # Code formatting rules
@@ -202,8 +202,8 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 
 - Runs on: Ubuntu, macOS, Windows
 - Node.js 22.x
-- Steps: `npm install` → `npm test`
-- Linux uses `xvfb-run -a npm test` for headless testing
+- Steps: `pnpm install` → `pnpm test`
+- Linux uses `xvfb-run -a pnpm test` for headless testing
 - **Validates all platforms before merge**
 
 **Release Automation** (`.github/workflows/release.yml`):
@@ -232,7 +232,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 
 ### Manual Validation Steps
 
-1. **Code Changes**: Always run `npm run compile && npm run lint`
+1. **Code Changes**: Always run `pnpm run compile && pnpm run lint`
 2. **Extension Testing**: Use F5 in VS Code to launch extension development host
 3. **Sample Testing**: Open `samples/` to verify complexity display
 4. **Configuration Testing**: Modify thresholds in VS Code settings
@@ -250,7 +250,7 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 
 - Requires Node.js 22.x
 - Install recommended VS Code extensions from `.vscode/extensions.json`
-- Use `npm run watch` for active development
+- Use `pnpm run watch` for active development
 
 ## Key Configuration Files
 
@@ -263,8 +263,8 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 ## Critical Notes for Agents
 
 1. **⚠️ PR titles MUST use semantic commit format** - Required prefix (feat:, fix:, docs:, etc.) or CI will fail
-2. **Always run `npm install` first** - required for TypeScript compilation
-3. **Always compile before testing** - `npm run compile` updates the `out/` directory
+2. **Always run `pnpm install` first** - required for TypeScript compilation
+3. **Always compile before testing** - `pnpm run compile` updates the `out/` directory
 4. **Tests may fail in sandboxed environments** - this is expected, not a code issue
 5. **Extension activates only on C# and Go files** - test with the `samples/` files in workspace
 6. **Build output is in `out/` directory** - this is the actual extension code

@@ -10,7 +10,7 @@
  */
 
 import Parser from "tree-sitter";
-import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, hasLabelChild, ComplexityAccumulator } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, hasLabelChild, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 const Rust = require("tree-sitter-rust"); // noqa
 
 // Module-level singleton: parser initialization is expensive, so we reuse one instance per language.
@@ -130,7 +130,7 @@ export class RustMetricsAnalyzer {
    */
   public analyzeFunctions(sourceText: string): RustFunctionMetrics[] {
     this.sourceText = sourceText;
-    const tree = this.parser.parse(sourceText);
+    const tree = parseSource(this.parser, sourceText);
     const functions: RustFunctionMetrics[] = [];
 
     const visit = (node: Parser.SyntaxNode) => {
@@ -260,7 +260,8 @@ export class RustMetricsAnalyzer {
 
     // Conditionally bump nesting, iterate children once, then restore.
     // shouldSkipChildStructuralIncrement handles else-if chains to avoid double-counting.
-    const nests = this.increasesNesting(node);
+    // An else-if (skipSelfIncrement) shares its parent if's nesting level.
+    const nests = !skipSelfIncrement && this.increasesNesting(node);
     if (nests) { this.acc.nesting++; }
     for (let i = 0; i < node.childCount; i++) {
       const child = node.child(i)!;
