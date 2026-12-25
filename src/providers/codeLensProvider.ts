@@ -106,7 +106,8 @@ export class MetricsCodeLensProvider implements vscode.CodeLensProvider {
   );
 
   /**
-   * Cache of analysis results keyed by `"<uri>#<languageId>#<version>"`.
+   * Cache of analysis results keyed by `"<uri>\x00<languageId>#<version>"`.
+   * NUL ends the URI because `#` also starts a URI fragment; `Uri.toString()` encodes NUL.
    *
    * VS Code calls `provideCodeLenses` on every document change, but the document version
    * increments only when the text actually changes. Caching by URI + language ID + version
@@ -183,7 +184,7 @@ export class MetricsCodeLensProvider implements vscode.CodeLensProvider {
     }
 
     try {
-      const analysisKey = `${document.uri.toString()}#${document.languageId}#${document.version}`;
+      const analysisKey = `${document.uri.toString()}\x00${document.languageId}#${document.version}`;
       let functions = this.analysisCache.get(analysisKey);
       if (!functions) {
         const sourceText = document.getText();
@@ -316,12 +317,12 @@ export class MetricsCodeLensProvider implements vscode.CodeLensProvider {
   }
 
   /**
-   * Removes all analysis-cache and codeLens-cache entries whose key starts with the given
+   * Removes all analysis-cache and codeLens-cache entries for exactly the given
    * document URI. Called when a document is closed so stale per-version entries don't
    * occupy memory until the cache fills up and LRU eviction takes over.
    */
   public pruneAnalysisCacheForDocument(uriString: string): void {
-    const prefix = `${uriString}#`;
+    const prefix = `${uriString}\x00`;
     this.analysisCache.deleteWhere((key) => key.startsWith(prefix));
     this.codeLensCache.deleteWhere((key) => key.startsWith(prefix));
   }

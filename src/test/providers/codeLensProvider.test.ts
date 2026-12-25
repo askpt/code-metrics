@@ -1048,6 +1048,53 @@ suite("Metrics Code Lens Provider Tests", () => {
       }
     });
 
+    test("should not prune cached entries for URIs that differ only by fragment", async () => {
+      const sourceText = "function cached(value) { return value; }";
+      const baseDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "mem:/test/a.ts"
+      );
+      const fragmentDocument = createMockDocument(
+        "typescript",
+        sourceText,
+        "mem:/test/a.ts#preview"
+      );
+
+      const originalGetConfiguration = ConfigurationManager.getConfiguration;
+      const originalAnalyzeFile = MetricsAnalyzerFactory.analyzeFile;
+      ConfigurationManager.getConfiguration = () => ({
+        enabled: true,
+        showCodeLens: true,
+        warningThreshold: 10,
+        errorThreshold: 15,
+        excludePatterns: [],
+      });
+      let analyzeCallCount = 0;
+      MetricsAnalyzerFactory.analyzeFile = (): UnifiedFunctionMetrics[] => {
+        analyzeCallCount++;
+        return [];
+      };
+
+      try {
+        const fragmentLenses = await provider.provideCodeLenses(
+          fragmentDocument,
+          mockToken
+        );
+        await provider.provideCodeLenses(baseDocument, mockToken);
+        assert.strictEqual(analyzeCallCount, 2);
+
+        const cachedFragmentLenses = await provider.provideCodeLenses(
+          fragmentDocument,
+          mockToken
+        );
+        assert.strictEqual(analyzeCallCount, 2);
+        assert.strictEqual(cachedFragmentLenses, fragmentLenses);
+      } finally {
+        MetricsAnalyzerFactory.analyzeFile = originalAnalyzeFile;
+        ConfigurationManager.getConfiguration = originalGetConfiguration;
+      }
+    });
   });
 
   suite("Code Lens Resolution", () => {
