@@ -10,7 +10,7 @@
  */
 
 import Parser from "tree-sitter";
-import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, hasLabelChild, ComplexityAccumulator, parseSource } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, getBinaryLogicalOperator, hasLabelChild, hasNamedChildOfType, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 const Rust = require("tree-sitter-rust"); // noqa
 
 // Module-level singleton: parser initialization is expensive, so we reuse one instance per language.
@@ -365,9 +365,9 @@ export class RustMetricsAnalyzer {
       case "if_expression":
         return "if expression";
       case "else_clause":
-        // In Rust's AST, the first named child of else_clause is the if_expression
-        // for an else-if chain, or a block for a plain else. O(1) via firstNamedChild.
-        return node.firstNamedChild?.type === "if_expression" ? "else if clause" : "else clause";
+        // In Rust's AST, else_clause has an if_expression child
+        // for an else-if chain, or a block for a plain else. Comments may precede either.
+        return hasNamedChildOfType(node, "if_expression") ? "else if clause" : "else clause";
       case "for_expression":
         return "for loop";
       case "while_expression":

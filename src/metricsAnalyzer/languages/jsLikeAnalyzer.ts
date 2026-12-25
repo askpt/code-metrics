@@ -9,7 +9,7 @@
  */
 
 import Parser from "tree-sitter";
-import { isOutermostInSameOperatorChain, hasLabelChild, ComplexityAccumulator, parseSource } from "./complexityHelpers";
+import { isOutermostInSameOperatorChain, hasLabelChild, hasNamedChildOfType, ComplexityAccumulator, parseSource } from "./complexityHelpers";
 
 /**
  * Represents a single complexity detail for a specific JS/TS code construct.
@@ -468,9 +468,9 @@ export class JsLikeMetricsAnalyzer {
       case "if_statement":
         return "if statement";
       case "else_clause":
-        // The first named child of else_clause is the if_statement for else-if,
-        // or a statement_block for a plain else. O(1) via firstNamedChild.
-        return node.firstNamedChild?.type === "if_statement" ? "else if clause" : "else clause";
+        // An else-if has an if_statement among the named children of else_clause.
+        // Scan them all, because comments are named nodes and may come first.
+        return hasNamedChildOfType(node, "if_statement") ? "else if clause" : "else clause";
       case "for_statement":
         return "for loop";
       case "for_in_statement": {
