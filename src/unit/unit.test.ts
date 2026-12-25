@@ -3539,6 +3539,28 @@ def matrix_positives(matrix):
     });
   });
 
+  describe("Java Analyzer: methods of classes declared inside methods", () => {
+    it("should report anonymous and local class methods as separate entries", () => {
+      const sourceCode = `class Outer {
+  void run(boolean a) {
+    if (a) {}
+    Runnable r = new Runnable() {
+      public void inAnonymous() { if (a) {} }
+    };
+    class Local {
+      void inLocal() { while (a) {} }
+    }
+  }
+}`;
+      const results = JavaMetricsAnalyzer.analyzeFile(sourceCode);
+
+      assert.deepStrictEqual(
+        results.map((r) => [r.name, r.complexity]),
+        [["Outer.run", 1], ["Outer.inAnonymous", 1], ["Local.inLocal", 1]]
+      );
+    });
+  });
+
   // ──────────────────────────────────────────────────────────────────────────
   // Java: abstract and interface method handling
   // ──────────────────────────────────────────────────────────────────────────

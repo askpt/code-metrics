@@ -130,8 +130,8 @@ export class JavaMetricsAnalyzer {
         if (result) {
           functions.push(result);
         }
-        // Do not recurse into the method body again — analyzeMethod handles it
-        return;
+        // Keep recursing: anonymous and local classes declare methods inside
+        // method bodies, and analyzeMethod leaves those to be reported here.
       }
       for (let i = 0; i < node.childCount; i++) {
         const child = node.child(i)!;
