@@ -27,14 +27,14 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-23",
-      "result": "Open: #766 #767 #773 (CI ok 12-22), #772 (ERESOLVE, needs #773); #768-#771 no longer open",
+      "checked_at": "2026-12-25",
+      "result": "#766 #767 #773 CI Gate ok; #772 build fails, no comment on it",
       "follow_up": "#772 needs #773 parser bump together; suggest grouping typescript-eslint"
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-24",
-      "result": "#774 #776-#781 plus Java PR merged together pass unit (276); only CodeQL checks listed",
+      "checked_at": "2026-12-25",
+      "result": "8 open PRs (#774 #776-#782): no conflicts with main, no comments, no failing checks; only CodeQL listed",
       "follow_up": "recheck on main changes"
     }
   ],
