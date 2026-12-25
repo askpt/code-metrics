@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.9.6](https://github.com/askpt/code-metrics/compare/v0.9.5...v0.9.6) (2026-12-25)
+
+
+### 🐛 Bug Fixes
+
+* analyze files larger than 32K characters ([#776](https://github.com/askpt/code-metrics/issues/776)) ([378887e](https://github.com/askpt/code-metrics/commit/378887e3d1f58bbc8709d701cd16062e9b4ef115))
+* correct else-if chain nesting and Java comment handling near else ([#774](https://github.com/askpt/code-metrics/issues/774)) ([174b6b9](https://github.com/askpt/code-metrics/commit/174b6b9cb0ccc554d630d3be9862b627d4f1a7dc))
+* label commented else-if clauses correctly in JS/TS and Rust ([#781](https://github.com/askpt/code-metrics/issues/781)) ([9354bad](https://github.com/askpt/code-metrics/commit/9354bad6776d5276852af47b57f3eb0b27d68bd3))
+* let **/ in exclude patterns match zero directories ([#778](https://github.com/askpt/code-metrics/issues/778)) ([9423b6e](https://github.com/askpt/code-metrics/commit/9423b6e43f9cc4dca0e328cb6d7695b6cf24928d))
+* report Java methods of anonymous and local classes ([#782](https://github.com/askpt/code-metrics/issues/782)) ([f08805a](https://github.com/askpt/code-metrics/commit/f08805a2c522966d10e78d0ecea7e0881e75926e))
+* score Rust logical operators and labeled jumps without nesting penalty ([#779](https://github.com/askpt/code-metrics/issues/779)) ([6dcad8b](https://github.com/askpt/code-metrics/commit/6dcad8b405e7d9af214de958eb8aac26526d17e7))
+* stop scoring unlabeled break/continue in C# and Go ([#788](https://github.com/askpt/code-metrics/issues/788)) ([3f94977](https://github.com/askpt/code-metrics/commit/3f9497793cc169212dc7cd25625af1aa7547e4f1))
+
+
+### 🚀 Performance
+
+* drop stale CodeLens cache entries for older document versions ([#780](https://github.com/askpt/code-metrics/issues/780)) ([48f7ade](https://github.com/askpt/code-metrics/commit/48f7ade12001b02aac0af49688edbc8ab6a17749))
+
 ## [0.9.5](https://github.com/askpt/code-metrics/compare/v0.9.4...v0.9.5) (2026-09-30)
 
 
