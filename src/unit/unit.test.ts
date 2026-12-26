@@ -681,6 +681,34 @@ func Complex(x, y int) int {
     });
   });
 
+  describe("JavaScript-like catch nesting", () => {
+    const cases = [
+      { name: "JavaScript", analyzer: JavaScriptMetricsAnalyzer, value: "value" },
+      { name: "JSX", analyzer: JavaScriptMetricsAnalyzer, value: "<div />" },
+      { name: "TypeScript", analyzer: TypeScriptMetricsAnalyzer, value: "value as string" },
+      { name: "TSX", analyzer: TsxMetricsAnalyzer, value: "<div />" },
+    ];
+
+    for (const { name, analyzer, value } of cases) {
+      it(`should scale catch clauses and their bodies in ${name}`, () => {
+        const [result] = analyzer.analyzeFile(`
+          function f(value) {
+            try { work(); } catch (e) { recover(); }
+            if (value) {
+              try { work(); } catch (e) { if (e) recover(); }
+            }
+            return ${value};
+          }
+        `);
+        assert.strictEqual(result.complexity, 7);
+        assert.deepStrictEqual(
+          result.details.map((detail: UnifiedMetricsDetail) => [detail.reason, detail.increment, detail.nesting]),
+          [["catch clause", 1, 0], ["if statement", 1, 0], ["catch clause", 2, 1], ["if statement", 3, 2]]
+        );
+      });
+    }
+  });
+
   describe("Else-if labels with intervening comments", () => {
     const cases = [
       { name: "JavaScript", analyzer: JavaScriptMetricsAnalyzer, code: "function f(a, b) { if (a) {} else /* c */ if (b) {} else /* d */ {} }" },

@@ -55,7 +55,7 @@ export interface JsLikeFunctionMetrics {
  * Cognitive complexity factors handled:
  * - Control flow statements (if, for, while, do, switch): +1 + nesting level
  * - Else/else-if clauses: +1 (flat, no nesting penalty)
- * - Catch clauses (exception handling): +1
+ * - Catch clauses (exception handling): +1 + nesting level
  * - Ternary expressions: +1
  * - Logical operators (&&, ||, ??): +1 each
  * - Nested functions and arrow functions: +1 + nesting level
@@ -378,7 +378,7 @@ export class JsLikeMetricsAnalyzer {
    * Based on cognitive complexity rules:
    * - Control flow statements: +1 + nesting level
    * - Else/else-if clauses: +1 (flat)
-   * - Catch clauses: +1
+   * - Catch clauses: +1 + nesting level
    * - Ternary expressions: +1
    * - Logical operators (&&, ||, ??): +1 each
    * - Labeled break/continue: +1
@@ -395,14 +395,11 @@ export class JsLikeMetricsAnalyzer {
       case "while_statement":
       case "do_statement":
       case "switch_statement":
+      case "catch_clause":
         return 1 + this.acc.nesting;
 
       // Else/else-if clauses (+1, flat)
       case "else_clause":
-        return 1;
-
-      // Exception handling (+1)
-      case "catch_clause":
         return 1;
 
       // Ternary expressions (+1)
