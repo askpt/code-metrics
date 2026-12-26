@@ -9,9 +9,9 @@
   "checks": [
     {
       "area": "code",
-      "checked_at": "2026-12-25",
-      "result": "Opened PR repo-assist/fix-unlabeled-jumps-cs-go (C#/Go unlabeled break/continue now free). Earlier Repo Assist PRs #774,#776-#782 merged",
-      "follow_up": "Known divergences: Python/Rust boolean ops, Rust labeled break, JS/TS catch flat"
+      "checked_at": "2026-12-26",
+      "result": "Filed nested JS/TS catch scoring discrepancy; existing test expects flat increment. Dependency download unavailable; execution not verified.",
+      "follow_up": "Verify specification and fix nested catch scoring with exact-score tests when build tools are available."
     },
     {
       "area": "dependencies",
@@ -21,9 +21,9 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-25",
-      "result": "only new fix-unlabeled-jumps PR open; #785 is release-please",
-      "follow_up": "recheck CI on it"
+      "checked_at": "2026-12-26",
+      "result": "No open PRs; unlabeled-jumps fix #788 and release #785 merged.",
+      "follow_up": "Recheck on the next maintenance run."
     }
   ],
   "completed_actions": [],
