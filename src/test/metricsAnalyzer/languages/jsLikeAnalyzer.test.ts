@@ -179,11 +179,11 @@ function safeParse(text) {
 `;
       const results = JavaScriptMetricsAnalyzer.analyzeFile(sourceCode);
 
-      // if(1+0) + catch(1) + if inside catch(1+2) = 1+1+3 = 5
-      assert.strictEqual(results[0].complexity, 5);
+      // if(1+0) + catch(1+1) + if inside catch(1+2) = 1+2+3 = 6
+      assert.strictEqual(results[0].complexity, 6);
       const catchDetail = results[0].details.find((d) => d.reason === "catch clause");
       assert.ok(catchDetail);
-      assert.strictEqual(catchDetail!.increment, 1);
+      assert.strictEqual(catchDetail!.increment, 2);
     });
 
     test("should handle switch nested inside if", () => {
