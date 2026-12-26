@@ -5,13 +5,22 @@
     "investigation_after": null
   },
   "issues": [],
-  "fixes": [],
+  "fixes": [
+    {
+      "issue": 791,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-791-catch-nesting",
+      "status": "blocked",
+      "updated_at": "2026-12-26",
+      "note": "Fix prepared; check for draft PR and run compile, lint and tests once dependencies are available."
+    }
+  ],
   "checks": [
     {
       "area": "code",
       "checked_at": "2026-12-26",
-      "result": "Filed nested JS/TS catch scoring discrepancy; existing test expects flat increment. Dependency download unavailable; execution not verified.",
-      "follow_up": "Verify specification and fix nested catch scoring with exact-score tests when build tools are available."
+      "result": "Prepared nesting-scaled JS/TS catch fix for #791 with exact-score tests across JS, JSX, TS and TSX.",
+      "follow_up": "Verify PR and run tests when dependencies are available; update scoring reference after merge."
     },
     {
       "area": "dependencies",
@@ -24,6 +33,12 @@
       "checked_at": "2026-12-26",
       "result": "No open PRs; unlabeled-jumps fix #788 and release #785 merged.",
       "follow_up": "Recheck on the next maintenance run."
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-26",
+      "result": "Compile, lint and unit tests blocked: pnpm missing and registry DNS unavailable.",
+      "follow_up": "Run checks in CI or an environment with pinned dependencies."
     }
   ],
   "completed_actions": [],
