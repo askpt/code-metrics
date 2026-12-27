@@ -4,15 +4,28 @@
     "labelling_after": null,
     "investigation_after": null
   },
-  "issues": [],
+  "issues": [
+    {
+      "number": 353,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-27",
+      "note": "Ruby request requires a new dependency decision; prior artifact guidance is outdated and no new human activity."
+    },
+    {
+      "number": 402,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-27",
+      "note": "Kotlin request requires a new dependency decision; prior artifact guidance is outdated and no new human activity."
+    },
+    {
+      "number": 508,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-27",
+      "note": "C++ request requires a new dependency decision; prior artifact guidance is outdated and no new human activity."
+    }
+  ],
   "fixes": [],
   "checks": [
-    {
-      "area": "code",
-      "checked_at": "2026-12-27",
-      "result": "Nested JS/TS catch fix #792 merged; review reference correction prepared on repo-assist/improve-catch-review-reference.",
-      "follow_up": "Check the reference correction PR and its CI."
-    },
     {
       "area": "dependencies",
       "checked_at": "2026-12-25",
@@ -20,16 +33,40 @@
       "follow_up": "majors need maintainer approval"
     },
     {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-26",
-      "result": "No open PRs; unlabeled-jumps fix #788 and release #785 merged.",
-      "follow_up": "Recheck on the next maintenance run."
-    },
-    {
       "area": "tests",
       "checked_at": "2026-12-27",
       "result": "Compile, lint and tests blocked: pnpm missing and registry DNS unavailable.",
       "follow_up": "Run checks in CI or an environment with pinned dependencies."
+    },
+    {
+      "area": "code",
+      "checked_at": "2026-12-27",
+      "result": "Catch reference correction merged as #794; factory dispatch reviewed with no user-facing improvement selected.",
+      "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-27",
+      "result": "No open Repo Assist PRs; release PR #793 is open.",
+      "follow_up": null
+    },
+    {
+      "area": "ci",
+      "checked_at": "2026-12-27",
+      "result": "Reviewed matrix, cache and fail-closed CI gate; no actionable engineering change identified.",
+      "follow_up": null
+    },
+    {
+      "area": "performance",
+      "checked_at": "2026-12-27",
+      "result": "Reviewed bounded analysis and CodeLens caches; no measured improvement identified.",
+      "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-27",
+      "result": "Reviewed README settings and test guidance against manifest and test runner; no substantive discrepancy identified.",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
