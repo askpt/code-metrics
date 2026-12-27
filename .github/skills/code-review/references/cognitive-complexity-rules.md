@@ -49,7 +49,7 @@ for a PR that fixes one analyzer. Fixing them is `fix:` work with an exact-compl
 |-----------|----------|---------------------------------------------|
 | Boolean-operator run inside `if` | flat +1 | C# 1, Go 1, Java 1, JS/TS 1, **Python 2**, **Rust 2** — Python's `boolean_operator` returns `1 + nesting`; Rust's `visit()` applies `getNestingPenalty` to every non-`else_clause` node |
 | Labeled `break` inside two loops | flat +1 | Go 1, Java 1, JS/TS 1, **Rust 3** (same `getNestingPenalty` cause) |
-| `catch` inside `if` | 1 + nesting = 2 | C# 3 (after `try` took +2), Java 2, Python 2, **JS/TS 1** (`catch_clause` returns flat 1 in `jsLikeAnalyzer.ts`) |
+| `catch` inside `if` | 1 + nesting = 2 | C# 3 (after `try` took +2), Java 2, Python 2, JS/TS 2 |
 
 Consistent everywhere (do not re-litigate): `else`/`else if` flat +1 with no extra nesting bump for
 the else-if body; ternary / conditional expression flat +1; `if`/loops/`switch`/`match` `1 + nesting`;
@@ -62,7 +62,7 @@ same-operator chains counted once via `isOutermostInSameOperatorChain`.
 | `csharpAnalyzer.ts` | `switch` in `getComplexityIncrement` (`NESTING_TYPES` is separate — keep both in sync) | `conditional_expression`, `goto_statement` flat; `ERROR`/`field_declaration` heuristics | `visitElseBranch` |
 | `goAnalyzer.ts` | `switch` in `getComplexityIncrement` (+ `NESTING_TYPES`) | `goto_statement`, labeled jumps, `recover()` flat | `visitAlternative` — `if_statement.alternative` field, no `else_clause` node |
 | `javaAnalyzer.ts` | `NESTING_TYPES` membership ⇒ `1 + nesting` (single source of truth) | `ternary_expression`, labeled jumps flat | `else` token located in `visit` |
-| `jsLikeAnalyzer.ts` (JS, TS, JSX, TSX) | `switch` in `getComplexityIncrement` (+ `NESTING_TYPES`) | `else_clause`, `catch_clause`, `ternary_expression`, labeled jumps flat; nested functions scored in `analyzeNode` via `NESTED_FUNCTION_TYPES` | `else_clause` + skip of inner `if_statement` self-increment |
+| `jsLikeAnalyzer.ts` (JS, TS, JSX, TSX) | `switch` in `getComplexityIncrement` (+ `NESTING_TYPES`); `catch_clause` uses `1 + nesting` | `else_clause`, `ternary_expression`, labeled jumps flat; nested functions scored in `analyzeNode` via `NESTED_FUNCTION_TYPES` | `else_clause` + skip of inner `if_statement` self-increment |
 | `pythonAnalyzer.ts` | `NESTING_TYPES` membership ⇒ `1 + nesting` (includes comprehensions) | `elif_clause`, `else_clause`, `conditional_expression` flat; `boolean_operator` currently `1 + nesting` | `elif_clause` / `else_clause` nodes |
 | `rustAnalyzer.ts` | `getComplexityIncrement` returns the **base** (1); `visit()` adds `getNestingPenalty(node)` | penalty exempt only for `else_clause`; closures `1` when nested (+ penalty) | `else_clause` + `shouldSkipChildStructuralIncrement` |
 
