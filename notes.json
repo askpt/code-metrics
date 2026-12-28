@@ -34,37 +34,37 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-27",
-      "result": "Compile, lint and tests blocked: pnpm missing and registry DNS unavailable.",
+      "checked_at": "2026-12-28",
+      "result": "Reviewed LRU, factory and provider tests; pnpm is unavailable locally.",
       "follow_up": "Run checks in CI or an environment with pinned dependencies."
     },
     {
       "area": "code",
-      "checked_at": "2026-12-27",
-      "result": "Catch reference correction merged as #794; factory dispatch reviewed with no user-facing improvement selected.",
+      "checked_at": "2026-12-28",
+      "result": "Reviewed factory and C# scoring; C# try scoring is a documented repository convention.",
       "follow_up": null
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-27",
+      "checked_at": "2026-12-28",
       "result": "No open Repo Assist PRs; release PR #793 is open.",
       "follow_up": null
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-27",
+      "checked_at": "2026-12-28",
       "result": "Reviewed matrix, cache and fail-closed CI gate; no actionable engineering change identified.",
       "follow_up": null
     },
     {
       "area": "performance",
-      "checked_at": "2026-12-27",
+      "checked_at": "2026-12-28",
       "result": "Reviewed bounded analysis and CodeLens caches; no measured improvement identified.",
       "follow_up": null
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-27",
+      "checked_at": "2026-12-28",
       "result": "Reviewed README settings and test guidance against manifest and test runner; no substantive discrepancy identified.",
       "follow_up": null
     }
