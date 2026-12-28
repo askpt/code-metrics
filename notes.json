@@ -35,8 +35,8 @@
     {
       "area": "tests",
       "checked_at": "2026-12-28",
-      "result": "Reviewed LRU, factory and provider tests; pnpm is unavailable locally.",
-      "follow_up": "Run checks in CI or an environment with pinned dependencies."
+      "result": "Reviewed labeled jump coverage; pnpm and node_modules unavailable, registry DNS failed during installation.",
+      "follow_up": "Reproduce the commented-label hypothesis with installed tree-sitter dependencies."
     },
     {
       "area": "code",
@@ -70,5 +70,11 @@
     }
   ],
   "completed_actions": [],
-  "priorities": []
+  "priorities": [
+    {
+      "task": 9,
+      "item": "Commented labeled jumps",
+      "note": "Verify whether comments between jump keyword and label cause hasLabelChild to miss the label in Go, Java, JS/TS or Rust; parser dependencies unavailable in this run."
+    }
+  ]
 }
