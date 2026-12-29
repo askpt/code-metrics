@@ -34,9 +34,9 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-28",
-      "result": "Reviewed labeled jump coverage; pnpm and node_modules unavailable, registry DNS failed during installation.",
-      "follow_up": "Reproduce the commented-label hypothesis with installed tree-sitter dependencies."
+      "checked_at": "2026-12-29",
+      "result": "Confirmed commented jump labels were missed; branch repo-assist/improve-commented-jump-labels-20261229 fixes this and unit tests pass.",
+      "follow_up": "VS Code integration tests could not download VS Code due to DNS failure."
     },
     {
       "area": "code",
@@ -58,7 +58,7 @@
     },
     {
       "area": "performance",
-      "checked_at": "2026-12-28",
+      "checked_at": "2026-12-29",
       "result": "Reviewed bounded analysis and CodeLens caches; no measured improvement identified.",
       "follow_up": null
     },
@@ -70,11 +70,5 @@
     }
   ],
   "completed_actions": [],
-  "priorities": [
-    {
-      "task": 9,
-      "item": "Commented labeled jumps",
-      "note": "Verify whether comments between jump keyword and label cause hasLabelChild to miss the label in Go, Java, JS/TS or Rust; parser dependencies unavailable in this run."
-    }
-  ]
+  "priorities": []
 }
