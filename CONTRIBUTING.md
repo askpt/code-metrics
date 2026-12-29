@@ -32,8 +32,9 @@ We welcome contributions to the Code Metrics VS Code extension! This document pr
 4. **Run Tests**
    ```bash
    pnpm run lint
+   pnpm run test:unit
    pnpm test
-   # Optional: force VS Code integration tests (requires network if VS Code is not cached)
+   # Run VS Code integration tests without the download-error skip
    pnpm run test:vscode
    ```
 
@@ -64,8 +65,9 @@ For a quick start, you can use GitHub Codespaces:
    ```bash
    pnpm run compile
    pnpm run lint
+   pnpm run test:unit
    pnpm test
-   # Optional: force VS Code integration tests (requires network if VS Code is not cached)
+   # Run VS Code integration tests without the download-error skip
    pnpm run test:vscode
    ```
 
@@ -118,20 +120,28 @@ This project follows semantic commit conventions. PR titles must include one of 
 ### Running Tests
 
 ```bash
-# Run all tests
+# Compile and run unit tests with coverage
+pnpm run test:unit
+
+# Run VS Code integration tests (may skip on a specific download DNS error)
 pnpm test
 
 # Compile and lint before testing
 pnpm run pretest
 
-# Run VS Code integration tests explicitly
+# Run VS Code integration tests without the download-error skip
 pnpm run test:vscode
+
+# Compile, lint, run unit coverage, and run VS Code integration tests without the skip
+pnpm run test:coverage
 ```
+
+The unit and integration suites are separate; `pnpm test` alone does not run the unit suite. VS Code may need to be downloaded if it is not cached. On headless Linux, use a virtual display, for example `xvfb-run -a pnpm run test:coverage`.
 
 ### Writing Tests
 
-- Place tests in `src/test/` following the existing structure
-- Use the VS Code test framework and Mocha
+- Place VS Code integration tests in `src/test/` and standalone unit tests in `src/unit/`
+- Use Mocha and, for integration tests, the VS Code test framework
 - Test files should end with `.test.ts`
 - Add test utilities to `src/test/testUtils.ts`
 
