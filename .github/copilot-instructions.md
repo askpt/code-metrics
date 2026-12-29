@@ -114,12 +114,10 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 ### Directory Structure
 
 ```
-├── .agents/skills -> ../.github/skills  # Symlink so agents discover the same skills
+├── apm.yml                      # Third-party agent skills (`apm install --frozen` puts them in .agents/skills, git-ignored)
+├── apm.lock.yaml                # Pinned commits and file hashes for those skills
 ├── .github/                     # GitHub workflows and configuration
-│   ├── skills/                 # Repository-local agent skills (single source of truth)
-│   │   ├── agentic-workflows/  # gh-aw workflow design/create/debug/upgrade routing
-│   │   ├── code-review/        # Repo-specific PR/diff review (rules, verification, report format)
-│   │   └── vscode-ext-commands/ # Command contribution guidelines (installed from awesome-copilot)
+│   ├── instructions/           # Path-specific rules for Copilot code review and coding agents
 │   ├── workflows/
 │   │   ├── ci.yml              # Multi-OS CI (Ubuntu, macOS, Windows)
 │   │   ├── release.yml         # Automated releases with release-please
@@ -236,6 +234,34 @@ This is **automatically validated** by GitHub Actions. See `.github/workflows/va
 2. **Extension Testing**: Use F5 in VS Code to launch extension development host
 3. **Sample Testing**: Open `samples/` to verify complexity display
 4. **Configuration Testing**: Modify thresholds in VS Code settings
+
+## Code Review
+
+Path-specific rules are in `.github/instructions/`. These rules apply to every pull request.
+
+**Do not comment on:**
+
+- Code quality in a dependency bump or a release-please PR. Only apply the matching rule below.
+- Formatting that the author did not change.
+
+**PR title:** CI checks only the format, so check that the type matches the diff.
+
+- `fix:` changes runtime behavior in `src/` and adds a regression test.
+- `feat:` adds something users can see and updates `README.md`.
+- `refactor:` and `perf:` leave every expected complexity total and reason in the tests unchanged.
+- `test:`, `docs:`, `ci:`, `build:`, `style:` and `chore:` do not change runtime files in `src/`.
+- `!` is required when a setting is removed or renamed, or when a default changes.
+
+**Generated files:** flag hand edits and ask for a change to the source instead.
+
+- `CHANGELOG.md`, `.github/.release-please-manifest.json` and the `package.json` version change only in a `chore(main): release` PR.
+- `.github/workflows/*.lock.yml` changes only together with its `.md` source, or in a PR that recompiles the workflows.
+- `pnpm-lock.yaml` changes only together with `package.json` or `pnpm-workspace.yaml`.
+
+**Dependency bumps:**
+
+- A `tree-sitter*` or other native module bump must update the matching `name@version` key under `allowBuilds` in `pnpm-workspace.yaml`. Without it, `pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS`.
+- A pinned GitHub Action keeps a `# vX.Y.Z` comment that matches its SHA.
 
 ## Development Environment
 

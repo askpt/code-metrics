@@ -1,0 +1,134 @@
+lockfile_version: '4'
+apm_version: 1.0.2
+manifest_targets:
+- agent-skills
+dependencies:
+- repo_url: github/awesome-copilot
+  name: vscode-ext-commands
+  host: github.com
+  resolved_commit: ea868734db309b254d2aad21a2e6bc04b71f2304
+  version: unknown
+  virtual_path: skills/vscode-ext-commands
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/vscode-ext-commands
+  - .agents/skills/vscode-ext-commands/LICENSE
+  - .agents/skills/vscode-ext-commands/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/vscode-ext-commands/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/vscode-ext-commands/SKILL.md: sha256:64067e4a8188d5c7598f8b208698d7c4f5e1c233f3e6e8e628ec96acd65fdeb6
+  content_hash: sha256:d13dd96e0be8ee974a430aac3eb621b838105d4825139714d266ad28cbe05f8b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- repo_url: github/gh-aw
+  name: agentic-workflows
+  host: github.com
+  resolved_commit: dc0b1fc291e4b45f818ae336db0b974bf286ea86
+  resolved_ref: v1.4.9
+  version: unknown
+  virtual_path: .github/skills/agentic-workflows
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/agentic-workflows
+  - .agents/skills/agentic-workflows/LICENSE
+  - .agents/skills/agentic-workflows/SKILL.md
+  - .agents/skills/agentic-workflows/tests/fixtures.json
+  - .agents/skills/agentic-workflows/tests/test_guidance.py
+  - .agents/skills/agentic-workflows/tests/test_repo_factory.py
+  deployed_file_hashes:
+    .agents/skills/agentic-workflows/LICENSE: sha256:2510b446bc1f0cf9702453075d20cd88631e20e5642658edb7325d9c1eb534f7
+    .agents/skills/agentic-workflows/SKILL.md: sha256:163044c367d735adbe8038fcc7520caedf5675cda97ed1d7688f19b40357ec2d
+    .agents/skills/agentic-workflows/tests/fixtures.json: sha256:81f07cd968e5fc9344cfd165016b67ed00e9067bbc2f476939cd0c920aba8da8
+    .agents/skills/agentic-workflows/tests/test_guidance.py: sha256:5577a28513477fa6a55a53e382c00929f55cc4f8400b567ad9162e8f235ac164
+    .agents/skills/agentic-workflows/tests/test_repo_factory.py: sha256:092fec695412a67488f93e0664692acbe0f4d270ee8844f692e4d842dd501816
+  content_hash: sha256:4cdcee4fdd227f80fbf77c80437929ef9e6cb0dc40f05665673c99482d3f59ea
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:2510b446bc1f0cf9702453075d20cd88631e20e5642658edb7325d9c1eb534f7
+deployments:
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/agentic-workflows
+  runtime: null
+  scope: project
+  owners:
+  - github/gh-aw/.github/skills/agentic-workflows
+  active_owner: github/gh-aw/.github/skills/agentic-workflows
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/agentic-workflows/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/gh-aw/.github/skills/agentic-workflows
+  active_owner: github/gh-aw/.github/skills/agentic-workflows
+  content_hash: sha256:2510b446bc1f0cf9702453075d20cd88631e20e5642658edb7325d9c1eb534f7
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/agentic-workflows/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/gh-aw/.github/skills/agentic-workflows
+  active_owner: github/gh-aw/.github/skills/agentic-workflows
+  content_hash: sha256:163044c367d735adbe8038fcc7520caedf5675cda97ed1d7688f19b40357ec2d
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/agentic-workflows/tests/fixtures.json
+  runtime: null
+  scope: project
+  owners:
+  - github/gh-aw/.github/skills/agentic-workflows
+  active_owner: github/gh-aw/.github/skills/agentic-workflows
+  content_hash: sha256:81f07cd968e5fc9344cfd165016b67ed00e9067bbc2f476939cd0c920aba8da8
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/agentic-workflows/tests/test_guidance.py
+  runtime: null
+  scope: project
+  owners:
+  - github/gh-aw/.github/skills/agentic-workflows
+  active_owner: github/gh-aw/.github/skills/agentic-workflows
+  content_hash: sha256:5577a28513477fa6a55a53e382c00929f55cc4f8400b567ad9162e8f235ac164
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/agentic-workflows/tests/test_repo_factory.py
+  runtime: null
+  scope: project
+  owners:
+  - github/gh-aw/.github/skills/agentic-workflows
+  active_owner: github/gh-aw/.github/skills/agentic-workflows
+  content_hash: sha256:092fec695412a67488f93e0664692acbe0f4d270ee8844f692e4d842dd501816
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/vscode-ext-commands
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/vscode-ext-commands
+  active_owner: github/awesome-copilot/skills/vscode-ext-commands
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/vscode-ext-commands/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/vscode-ext-commands
+  active_owner: github/awesome-copilot/skills/vscode-ext-commands
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/vscode-ext-commands/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/vscode-ext-commands
+  active_owner: github/awesome-copilot/skills/vscode-ext-commands
+  content_hash: sha256:64067e4a8188d5c7598f8b208698d7c4f5e1c233f3e6e8e628ec96acd65fdeb6

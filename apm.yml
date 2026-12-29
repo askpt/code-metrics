@@ -1,0 +1,17 @@
+name: code-metrics
+version: 1.0.0
+description: Agent skills used to develop the Code Metrics extension
+author: André Silva
+# Which agent platforms to deploy to.
+# Resolution order: --target flag > this field > 'apm config set target'
+# > auto-detect from filesystem.
+# Accepted values: agent-skills, antigravity, claude, codex, copilot, cursor, gemini, grok-bot, grok-build, hermes, kiro, opencode, pi, windsurf
+targets:
+  - agent-skills
+dependencies:
+  apm:
+    - github/awesome-copilot/skills/vscode-ext-commands
+    - github/gh-aw/.github/skills/agentic-workflows#v1.4.9
+  mcp: []
+includes: auto
+scripts: {}

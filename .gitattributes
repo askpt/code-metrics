@@ -1,1 +1,2 @@
+# apm: generated-marking off
 .github/workflows/*.lock.yml linguist-generated=true
