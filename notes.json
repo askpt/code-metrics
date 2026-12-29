@@ -35,8 +35,8 @@
     {
       "area": "tests",
       "checked_at": "2026-12-29",
-      "result": "Confirmed commented jump labels were missed; branch repo-assist/improve-commented-jump-labels-20261229 fixes this and unit tests pass.",
-      "follow_up": "VS Code integration tests could not download VS Code due to DNS failure."
+      "result": "Compile, lint and unit tests passed; integration download failed with DNS EAI_AGAIN.",
+      "follow_up": "Run integration suite when VS Code is available."
     },
     {
       "area": "code",
@@ -64,9 +64,9 @@
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-28",
-      "result": "Reviewed README settings and test guidance against manifest and test runner; no substantive discrepancy identified.",
-      "follow_up": null
+      "checked_at": "2026-12-29",
+      "result": "Corrected testing guidance to distinguish standalone unit and VS Code integration suites.",
+      "follow_up": "Review documentation PR."
     }
   ],
   "completed_actions": [],
