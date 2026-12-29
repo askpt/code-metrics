@@ -10,7 +10,11 @@ vsc-extension-quickstart.md
 # GitHub configuration, CI workflows and agent skills
 .github/**
 .agents/**
-skills-lock.json
+.claude/**
+apm.yml
+apm.lock.yaml
+apm_modules/**
+.apm-local/**
 pnpm-lock.yaml
 pnpm-workspace.yaml
 

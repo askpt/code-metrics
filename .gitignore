@@ -133,3 +133,9 @@ obj/
 test-results/
 coverage/
 root/
+
+# Third-party agent skills, installed with `apm install --frozen` (see apm.yml)
+apm_modules/
+.agents/skills/
+# Written by `gh aw init` and `gh aw upgrade`; APM installs this skill instead
+.github/skills/agentic-workflows/

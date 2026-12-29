@@ -79,6 +79,16 @@ For a quick start, you can use GitHub Codespaces:
      shows after ~10 seconds — the debugger is attached and working.
    - Test your changes with sample files in the `samples/` directory
 
+### Agent Skills (optional)
+
+Third-party agent skills are not stored in this repository. To use them, install [APM](https://microsoft.github.io/apm) and run:
+
+```bash
+apm install --frozen
+```
+
+This puts the versions pinned in `apm.lock.yaml` into `.agents/skills/`, which git ignores. To get newer versions, run `apm update` and commit `apm.yml` and `apm.lock.yaml`. After a gh-aw upgrade, also change the `gh-aw` tag in `apm.yml` to the same version.
+
 ### Code Standards
 
 - **TypeScript**: All source code is in TypeScript
@@ -190,7 +200,7 @@ When adding features, update:
 3. **Testing**: New features should include appropriate tests
 4. **Breaking Changes**: Require discussion and careful consideration
 
-Agent-assisted reviews follow the repo-local [`code-review` skill](.github/skills/code-review/SKILL.md), which encodes the checks above plus this project's specific ones (Cognitive Complexity scoring fidelity, cross-analyzer parity, c8-gated unit tests, setting/README/package.json sync).
+Copilot code review follows the rules in [`.github/copilot-instructions.md`](.github/copilot-instructions.md) and [`.github/instructions/`](.github/instructions). Copilot reads them from the PR branch, so you can test a rule change in the PR that makes it.
 
 ## 📋 Project Structure
 
