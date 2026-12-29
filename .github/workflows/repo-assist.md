@@ -243,6 +243,16 @@ jobs:
           EOF
 
 steps:
+  # Install before the sandbox starts. pnpm/action-setup installs into ~/setup-pnpm, which the sandbox does not mount.
+  - name: Install Node.js
+    uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    with:
+      node-version: 22.x
+  - name: Install pnpm and dependencies
+    run: |
+      npm install -g "$(jq -r .packageManager package.json)"
+      pnpm install --frozen-lockfile
+
   - name: Initialize Repo Assist memory
     env:
       MEMORY_DIR: /tmp/gh-aw/repo-memory/default
