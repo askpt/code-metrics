@@ -94,7 +94,10 @@ pnpm run compile
 # Run linter
 pnpm run lint
 
-# Run tests (falls back gracefully in sandbox/offline environments)
+# Run unit tests with coverage
+pnpm run test:unit
+
+# Run VS Code integration tests (may skip on a specific download DNS error)
 pnpm test
 
 # Run VS Code integration tests explicitly (requires network access to download VS Code if not cached)
@@ -116,8 +119,12 @@ The development environment will be automatically configured with Node.js 22.x a
 - `pnpm run compile`: Compile TypeScript to JavaScript
 - `pnpm run watch`: Auto-compile on file changes
 - `pnpm run lint`: Run ESLint
-- `pnpm test`: Run compile/lint plus VS Code integration tests (or skip integration tests when VS Code download is blocked by sandbox/network)
-- `pnpm run test:vscode`: Run VS Code integration tests only
+- `pnpm run test:unit`: Compile and run unit tests with coverage
+- `pnpm test`: Run VS Code integration tests; a specific VS Code download DNS error is reported as a skip
+- `pnpm run test:vscode`: Run VS Code integration tests without the download-error skip
+- `pnpm run test:coverage`: Compile, lint, run unit tests with coverage, and run VS Code integration tests without the skip
+
+On headless Linux, run integration tests under a virtual display, for example `xvfb-run -a pnpm run test:coverage`. VS Code may need to be downloaded if it is not cached.
 
 ## Contributing
 
