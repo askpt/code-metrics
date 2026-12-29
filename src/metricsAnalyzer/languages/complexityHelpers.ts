@@ -135,26 +135,24 @@ export function getBinaryLogicalOperator(node: Parser.SyntaxNode): string | null
 }
 
 /**
- * Returns true if `node`'s first named child's type matches one of `labelTypes`.
+ * Returns true if a named child of `node` matches one of `labelTypes`.
  *
- * Used to detect labeled break/continue/goto statements: in the tree-sitter
- * grammars for Go, Rust, and JS/TS, the label token is always the first (and
- * only) named child of the labeled node, so firstNamedChild gives an O(1)
- * check instead of a linear scan over children.
- *
- * Shared by the Go, Rust, and JS/TS analyzers, which each identify labeled
- * jump statements this way but use different label token type names.
+ * Comments can appear between a jump keyword and its label and are also
+ * named children. Go, Java, Rust, and JS/TS use different label node types.
  *
  * @param node - The break/continue/goto syntax node to check
  * @param labelTypes - Node type name(s) that represent a label token
- * @returns true if the node's first named child is a label token
+ * @returns true if a named child is a label token
  */
 export function hasLabelChild(node: Parser.SyntaxNode, labelTypes: string | readonly string[]): boolean {
-  const childType = node.firstNamedChild?.type;
-  if (childType === undefined) {
-    return false;
+  for (let i = 0; i < node.namedChildCount; i++) {
+    const childType = node.namedChild(i)?.type;
+    if (childType !== undefined &&
+        (typeof labelTypes === "string" ? childType === labelTypes : labelTypes.includes(childType))) {
+      return true;
+    }
   }
-  return typeof labelTypes === "string" ? childType === labelTypes : labelTypes.includes(childType);
+  return false;
 }
 
 /**

@@ -26,6 +26,33 @@ import { LruCache } from "../lruCache";
 import { isOutermostInSameOperatorChain } from "../metricsAnalyzer/languages/complexityHelpers";
 
 describe("Core Logic Unit Tests (Node.js)", () => {
+  describe("Commented jump labels", () => {
+    const cases = [
+      { language: "go", source: "package main\nfunc f() { outer: for { continue /* comment */ outer; break /* comment */ outer } }" },
+      { language: "java", source: "class A { void f() { outer: while (true) { continue /* comment */ outer; break /* comment */ outer; } } }" },
+      { language: "javascript", source: "function f() { outer: while (true) { continue /* comment */ outer; break /* comment */ outer; } }" },
+      { language: "typescript", source: "function f() { outer: while (true) { continue /* comment */ outer; break /* comment */ outer; } }" },
+      { language: "typescriptreact", source: "function f() { outer: while (true) { continue /* comment */ outer; break /* comment */ outer; } }" },
+      { language: "rust", source: "fn f() { 'outer: loop { continue /* comment */ 'outer; break /* comment */ 'outer; } }" },
+    ];
+
+    for (const { language, source } of cases) {
+      it(`counts labeled jumps after comments in ${language}`, () => {
+        const results = MetricsAnalyzerFactory.analyzeFile(source, language);
+        assert.strictEqual(results.length, 1);
+        assert.strictEqual(results[0].complexity, 3);
+        assert.strictEqual(results[0].details.filter((detail) => detail.reason.startsWith("labeled ")).length, 2);
+      });
+    }
+
+    it("does not mistake a commented Rust break value for a label", () => {
+      const results = MetricsAnalyzerFactory.analyzeFile("fn f() { let x = loop { break /* comment */ 42; }; }", "rust");
+      assert.strictEqual(results.length, 1);
+      assert.strictEqual(results[0].complexity, 1);
+      assert.ok(!results[0].details.some((detail) => detail.reason === "labeled break"));
+    });
+  });
+
   describe("LruCache", () => {
     it("should store and retrieve values", () => {
       const cache = new LruCache<string, number>(2);
