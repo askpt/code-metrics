@@ -34,9 +34,9 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-29",
-      "result": "Compile, lint and unit tests passed; integration download failed with DNS EAI_AGAIN.",
-      "follow_up": "Run integration suite when VS Code is available."
+      "checked_at": "2026-12-30",
+      "result": "Compile, lint and 290 unit tests passed; VS Code integration download failed with DNS EAI_AGAIN.",
+      "follow_up": "Review do-while nesting test PR and run integration tests when available."
     },
     {
       "area": "code",
@@ -64,9 +64,9 @@
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-29",
-      "result": "Corrected testing guidance to distinguish standalone unit and VS Code integration suites.",
-      "follow_up": "Review documentation PR."
+      "checked_at": "2026-12-30",
+      "result": "Testing guidance PR #801 merged; reviewed README and contributing instructions.",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
