@@ -803,6 +803,13 @@ func Complex(x, y int) int {
       assert.strictEqual(results.length, 0);
     });
 
+    it("should reject inherited object property names as unsupported languages", () => {
+      for (const language of ["constructor", "toString", "__proto__"]) {
+        assert.strictEqual(MetricsAnalyzerFactory.isSupportedLanguage(language), false);
+        assert.deepStrictEqual(MetricsAnalyzerFactory.analyzeFile("source", language), []);
+      }
+    });
+
     it("should normalize line numbers to 1-based", () => {
       const results = MetricsAnalyzerFactory.analyzeFile(
         SampleCSharpCode.SINGLE_IF,

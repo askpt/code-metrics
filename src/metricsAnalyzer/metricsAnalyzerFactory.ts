@@ -125,7 +125,7 @@ export class MetricsAnalyzerFactory {
     languageId: string
   ): UnifiedFunctionMetrics[] {
     // Get the analyzer function for the specified language
-    const analyzer = languageAnalyzers[languageId];
+    const analyzer = supportedLanguageSet.has(languageId) ? languageAnalyzers[languageId] : undefined;
     if (analyzer) {
       // Use cache to avoid re-analyzing identical source text
       const cacheKey = `${languageId}:${sourceText.length}:${hashString(sourceText)}`;
