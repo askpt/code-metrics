@@ -2836,6 +2836,28 @@ def search(n):
   // JavaScript / TypeScript Analyzer Additional Coverage
   // ──────────────────────────────────────────────────────────────────────────
   describe("JS/TS Analyzer Additional Coverage", () => {
+    for (const language of ["javascript", "typescript", "typescriptreact"]) {
+      it(`counts do-while nesting and restores it afterward in ${language}`, () => {
+        const source = `
+function read(n) {
+  if (n > 0) {
+    do {
+      if (n > 1) { n--; }
+    } while (n > 0);
+    if (n === 0) { n++; }
+  }
+}
+`;
+        const results = MetricsAnalyzerFactory.analyzeFile(source, language);
+        assert.strictEqual(results.length, 1);
+        assert.strictEqual(results[0].complexity, 8);
+        assert.deepStrictEqual(
+          results[0].details.map(({ reason, increment, nesting }) => [reason, increment, nesting]),
+          [["if statement", 1, 0], ["do...while loop", 2, 1], ["if statement", 3, 2], ["if statement", 2, 1]]
+        );
+      });
+    }
+
     it("should count do-while loops in JavaScript", () => {
       const sourceCode = `
 function readOnce(n) {
