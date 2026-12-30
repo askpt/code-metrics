@@ -93,6 +93,26 @@ suite("CSharp Metrics Analyzer Tests", () => {
       assert.strictEqual(results[0].details[0].reason, "while loop");
     });
 
+    test("should handle do-while loops", () => {
+      const sourceCode = `
+                public class Test {
+                    public void DoWhileLoop(int n) {
+                        do {
+                            if (n > 5) { n--; }
+                        } while (n > 0);
+                    }
+                }
+            `;
+
+      const results = analyzer.analyzeFunctions(sourceCode);
+
+      // do-while (1) + nested if (+1+1=2) = 3
+      assert.strictEqual(results[0].complexity, 3);
+      assert.strictEqual(results[0].details.length, 2);
+      assert.strictEqual(results[0].details[0].reason, "do-while loop");
+      assert.strictEqual(results[0].details[1].nesting, 1);
+    });
+
     test("should handle for loops", () => {
       const sourceCode = `
                 public class Test {

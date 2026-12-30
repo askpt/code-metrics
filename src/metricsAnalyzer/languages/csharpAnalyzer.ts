@@ -116,6 +116,7 @@ export class CSharpMetricsAnalyzer {
   private static readonly NESTING_TYPES: ReadonlySet<string> = new Set([
     "if_statement",
     "while_statement",
+    "do_statement",
     "for_statement",
     "foreach_statement",
     "switch_statement",
@@ -553,7 +554,7 @@ export class CSharpMetricsAnalyzer {
    * Calculates the complexity increment for a specific syntax node type.
    *
    * Based on cognitive complexity rules:
-   * - Control flow statements (if, while, for, switch): +1 + nesting level
+   * - Control flow statements (if, while, do-while, for, switch): +1 + nesting level
    * - Exception handling (try, catch): +1 + nesting level
    * - Logical operators (&&, ||): +1 flat (no nesting penalty), deduplicated per chain
    * - Conditional expressions (ternary): +1 flat
@@ -568,6 +569,7 @@ export class CSharpMetricsAnalyzer {
       // Control flow statements (structural: +1 + nesting level)
       case "if_statement":
       case "while_statement":
+      case "do_statement":
       case "for_statement":
       case "foreach_statement":
       case "switch_statement":
@@ -904,6 +906,8 @@ export class CSharpMetricsAnalyzer {
         return "if statement";
       case "while_statement":
         return "while loop";
+      case "do_statement":
+        return "do-while loop";
       case "for_statement":
         return "for loop";
       case "foreach_statement":

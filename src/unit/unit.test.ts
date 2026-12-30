@@ -639,6 +639,28 @@ func Complex(x, y int) int {
       assert.strictEqual(innerIfInElse.increment, 2);
     });
 
+    it("should count do-while loops and nest their bodies", () => {
+      const sourceCode = `
+        public class Test {
+          public void Method(int n) {
+            do {
+              if (n > 5) { n--; }
+            } while (n > 0);
+          }
+        }
+      `;
+      const analyzer = new CSharpMetricsAnalyzer();
+      const results = analyzer.analyzeFunctions(sourceCode);
+
+      assert.strictEqual(results.length, 1);
+      // do-while (+1, nesting=0), if (+2, nesting=1)
+      assert.strictEqual(results[0].complexity, 3);
+      assert.deepStrictEqual(
+        results[0].details.map((d: UnifiedMetricsDetail) => [d.reason, d.increment]),
+        [["do-while loop", 1], ["if statement", 2]]
+      );
+    });
+
     it("should analyze nested complexity correctly", () => {
       const analyzer = new CSharpMetricsAnalyzer();
       const results = analyzer.analyzeFunctions(
