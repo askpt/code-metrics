@@ -35,14 +35,14 @@
     {
       "area": "tests",
       "checked_at": "2026-12-30",
-      "result": "Compile, lint and 290 unit tests passed; VS Code integration download failed with DNS EAI_AGAIN.",
-      "follow_up": "Review do-while nesting test PR and run integration tests when available."
+      "result": "Compile, lint and 291 unit tests passed; VS Code integration download failed with DNS EAI_AGAIN.",
+      "follow_up": "Run integration tests when available."
     },
     {
       "area": "code",
-      "checked_at": "2026-12-28",
-      "result": "Reviewed factory and C# scoring; C# try scoring is a documented repository convention.",
-      "follow_up": null
+      "checked_at": "2026-12-30",
+      "result": "Prepared factory language lookup fix on repo-assist/improve-factory-language-lookup-20261230.",
+      "follow_up": "Review draft factory fix."
     },
     {
       "area": "repo_assist_prs",
