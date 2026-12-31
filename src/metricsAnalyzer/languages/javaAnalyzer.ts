@@ -240,6 +240,14 @@ export class JavaMetricsAnalyzer {
     const elseBranchNode =
       node.type === "if_statement" ? this.getElseBranchNode(node) : null;
 
+    // Bump nesting before recording the else detail so it reports the same level as the
+    // other analyzers, then iterate children once and restore.
+    // When nesting, if_statement's else branch skips the inner if's own increment
+    // to avoid double-counting (the else_clause +1 already accounts for it).
+    // An else-if shares its parent if's nesting level.
+    const nests = !isElseIf && this.increasesNesting(node);
+    if (nests) { this.acc.nesting++; }
+
     if (elseBranchNode !== null) {
       // Comments may sit on either side of the keyword, so search for it by type.
       // Walk siblings back from the branch to avoid the array allocation from node.children.
@@ -253,12 +261,6 @@ export class JavaMetricsAnalyzer {
       }
     }
 
-    // Conditionally bump nesting, iterate children once, then restore.
-    // When nesting, if_statement's else branch skips the inner if's own increment
-    // to avoid double-counting (the else_clause +1 already accounts for it).
-    // An else-if shares its parent if's nesting level.
-    const nests = !isElseIf && this.increasesNesting(node);
-    if (nests) { this.acc.nesting++; }
     for (let i = 0; i < node.childCount; i++) {
       const child = node.child(i)!;
       if (!this.isMethodDeclaration(child)) {
