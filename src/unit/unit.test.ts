@@ -4744,6 +4744,21 @@ describe("else-if chain nesting parity", () => {
     });
   }
 
+  it("should report else-if and else details at the same nesting as other languages", () => {
+    const cases: [string, string][] = [
+      ["java", `class A { void f(boolean a, boolean b) { if (a) { if (b) {} else if (a) {} else {} } } }`],
+      ["typescript", `function f(a: boolean, b: boolean) { if (a) { if (b) {} else if (a) {} else {} } }`],
+    ];
+    for (const [language, source] of cases) {
+      const [result] = MetricsAnalyzerFactory.analyzeFile(source, language);
+      assert.deepStrictEqual(
+        result.details.map((d) => [d.reason, d.nesting]),
+        [["if statement", 0], ["if statement", 1], ["else if clause", 2], ["else clause", 2]],
+        `${language} else-if/else nesting`
+      );
+    }
+  });
+
   it("should count Java else branches separated from the keyword by comments", () => {
     const source = `class A { void f(int x) {
       if (x > 0) /* a */ {}
