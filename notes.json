@@ -47,8 +47,8 @@
     {
       "area": "docs",
       "checked_at": "2027-01-01",
-      "result": "Prepared README clarification that zero-complexity functions have no CodeLens.",
-      "follow_up": "Review repo-assist/basics-clarify-zero-complexity-lenses."
+      "result": "Prepared README clarification that zero-complexity functions have no CodeLens; compile, lint and 292 unit tests passed.",
+      "follow_up": "Review branch repo-assist/basics-clarify-zero-complexity-lenses-20270101; integration tests blocked by VS Code download DNS."
     },
     {
       "area": "code",
