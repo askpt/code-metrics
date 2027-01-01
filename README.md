@@ -7,7 +7,7 @@ A Visual Studio Code extension that calculates and displays **Cognitive Complexi
 ## Features
 
 - **Real-time Analysis**: Analyzes code metrics as you write code
-- **CodeLens Integration**: Shows complexity scores directly above functions
+- **CodeLens Integration**: Shows complexity scores directly above functions with nonzero complexity
 - **Detailed Breakdown**: Click a CodeLens entry to view a per-construct complexity breakdown in the Output panel
 - **Color-coded Indicators**: Visual feedback with green/yellow/red status based on configurable thresholds
 - **Multi-language Support**: Currently supports C#, Go, Java, JavaScript, JSX, Python, Rust, TypeScript, and TSX
@@ -64,7 +64,7 @@ Install from the [VS Code Extension Marketplace](https://marketplace.visualstudi
 
 1. Open a supported language file in VS Code
 2. The extension will automatically analyze code metrics
-3. Complexity scores appear as CodeLens above each function
+3. Complexity scores appear as CodeLens above functions with nonzero complexity; functions with a score of zero have no CodeLens
 4. Color coding indicates complexity level:
    - **Green**: Below warning threshold (good)
    - **Yellow**: At or above warning threshold (review recommended)  
