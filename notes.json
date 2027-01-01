@@ -28,38 +28,38 @@
   "checks": [
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-28",
+      "checked_at": "2027-01-01",
       "result": "No open Repo Assist PRs; release PR #793 is open.",
       "follow_up": null
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-31",
+      "checked_at": "2027-01-01",
       "result": "Reviewed CI matrix and gate; no low-risk engineering improvement identified.",
       "follow_up": null
     },
     {
       "area": "performance",
-      "checked_at": "2026-12-31",
-      "result": "Reviewed CodeLens and analysis caches; no measured performance improvement identified.",
+      "checked_at": "2027-01-01",
+      "result": "Reviewed bounded CodeLens and analysis caches; no measured performance improvement identified.",
       "follow_up": null
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-31",
-      "result": "Reviewed README and contributing test guidance; no actionable documentation discrepancy identified.",
-      "follow_up": null
+      "checked_at": "2027-01-01",
+      "result": "Prepared README clarification that zero-complexity functions have no CodeLens.",
+      "follow_up": "Review repo-assist/basics-clarify-zero-complexity-lenses."
     },
     {
       "area": "code",
-      "checked_at": "2026-12-31",
-      "result": "Java else-if nesting fix merged as #805; reviewed bounded LRU cache for low-risk follow-up.",
+      "checked_at": "2027-01-01",
+      "result": "Reviewed bounded LRU and CodeLens cache behavior for low-risk follow-up.",
       "follow_up": null
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-31",
-      "result": "Reviewed cache eviction, collision, and large-file regression coverage; no targeted gap identified.",
+      "checked_at": "2027-01-01",
+      "result": "Reviewed LRU and CodeLens exclusion tests; no targeted test gap identified.",
       "follow_up": null
     },
     {
