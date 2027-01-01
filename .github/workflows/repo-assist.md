@@ -170,7 +170,6 @@ safe-outputs:
     hide-older-comments: true
   create-pull-request:
     draft: true
-    title-prefix: "[repo-assist] "
     labels: [automation, repo-assist]
     protected-files:
       policy: request-review
@@ -180,7 +179,7 @@ safe-outputs:
     max: 4
   push-to-pull-request-branch:
     target: "*"
-    required-title-prefix: "[repo-assist] "
+    required-labels: [repo-assist]
     max: 4
     protected-files:
       policy: allowed
@@ -229,10 +228,9 @@ jobs:
             const response = execFileSync("gh", [
               "api", "--hostname", new URL(process.env.GITHUB_SERVER_URL).host, "--paginate",
               `repos/${process.env.GITHUB_REPOSITORY}/pulls?state=open&per_page=100`,
-              "--jq", ".[] | .title | @json",
+              "--jq", '.[] | select(any(.labels[]; .name == "repo-assist")) | .number',
             ], { encoding: "utf8" });
-            const titles = response.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
-            const open = titles.filter(title => title.startsWith("[repo-assist]")).length;
+            const open = response.split(/\r?\n/).filter(Boolean).length;
             if (open + requested > 8) {
               throw new Error(`Repo Assist PR capacity exceeded: ${open} open + ${requested} requested; maximum 8. Maintain existing PRs instead.`);
             }
@@ -277,7 +275,7 @@ steps:
   - name: Fetch repo data for task weighting
     env:
       GH_TOKEN: ${{ github.token }}
-      REPO_ASSIST_COMMAND: ${{ steps.sanitized.outputs.text || inputs.command }}
+      REPO_ASSIST_COMMAND: ${{ needs.activation.outputs.text || inputs.command }}
     run: |
       set -euo pipefail
       mkdir -p /tmp/gh-aw
@@ -287,7 +285,7 @@ steps:
 
       # Fetch all open PRs so the capacity decision cannot miss older PRs.
       gh api --hostname "${GITHUB_SERVER_URL#https://}" --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
-        --jq '.[] | {number, title}' | jq -s . > /tmp/gh-aw/prs.json
+        --jq '.[] | {number, title, labels: [.labels[].name]}' | jq -s . > /tmp/gh-aw/prs.json
 
       # Compute task weights and select three tasks for this run
       python3 - << 'EOF'
@@ -300,7 +298,7 @@ steps:
 
       open_issues     = len(issues)
       unlabelled      = sum(1 for i in issues if not i.get('labels'))
-      repo_assist_prs = sum(1 for p in prs if p['title'].startswith('[repo-assist]'))
+      repo_assist_prs = sum(1 for p in prs if 'repo-assist' in p['labels'])
       maintenance_only = os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and repo_assist_prs >= 8
 
       task_names = {
@@ -400,9 +398,13 @@ You are Repo Assist for `${{ github.repository }}`. Your job is to make forward 
 
 ### Scheduled PR capacity
 
-Read `maintenance_only` and `new_pr_limit` in `/tmp/gh-aw/task_selection.json`. Scheduled runs with eight or more open `[repo-assist]` PRs use **maintenance-only mode**: execute Tasks 6, 1, and 2, maintaining existing PRs, labelling, and investigating issues without creating any new PRs. Task 2 and all fallbacks remain investigation/triage-only in this mode; record fix candidates in memory instead of opening PRs. Continue normal memory updates and Task 11 reporting after substantive work.
+Read `maintenance_only` and `new_pr_limit` in `/tmp/gh-aw/task_selection.json`. Scheduled runs with eight or more open PRs labelled `repo-assist` use **maintenance-only mode**: execute Tasks 6, 1, and 2, maintaining existing PRs, labelling, and investigating issues without creating any new PRs. Task 2 and all fallbacks remain investigation/triage-only in this mode; record fix candidates in memory instead of opening PRs. Continue normal memory updates and Task 11 reporting after substantive work.
 
 Below capacity, do not create more than `new_pr_limit` PRs. A final safe-output check recounts live PRs and rejects a batch that would exceed eight; existing-PR updates and triage remain allowed even above capacity. Manual dispatches and command-mode runs retain their existing behaviour and are not restricted by this scheduled-run cap.
+
+### PR titles
+
+Every PR title must follow the semantic commit format in `CONTRIBUTING.md`, for example `fix: count jump labels after comments`. A required check rejects any other title. Do not add a `[repo-assist]` prefix to PR titles; the `repo-assist` label, which is added automatically, identifies your PRs.
 
 Always be:
 
@@ -533,7 +535,7 @@ Check memory for already-submitted ideas; do not re-propose them. Create a fresh
 
 ### Task 6: Maintain Repo Assist PRs
 
-1. List all open PRs with the `[repo-assist]` title prefix.
+1. List all open PRs with the `repo-assist` label.
 2. For each PR: fix CI failures caused by your changes by pushing updates; resolve merge conflicts. If you've retried multiple times without success, comment and leave for human review.
 3. Do not push updates for infrastructure-only failures — comment instead.
 4. Update memory.
