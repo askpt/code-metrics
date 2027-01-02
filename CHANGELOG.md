@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.7](https://github.com/askpt/code-metrics/compare/v0.9.6...v0.9.7) (2027-01-02)
+
+
+### 🐛 Bug Fixes
+
+* apply nesting to JavaScript-like catch clauses ([#792](https://github.com/askpt/code-metrics/issues/792)) ([58624ef](https://github.com/askpt/code-metrics/commit/58624efd9c763a09a514189b2442c539401ccd35))
+* count do-while loops in the C# analyzer ([#802](https://github.com/askpt/code-metrics/issues/802)) ([c4ad475](https://github.com/askpt/code-metrics/commit/c4ad475af62b8990cc02365436203da676b1be06))
+* count jump labels after comments ([#799](https://github.com/askpt/code-metrics/issues/799)) ([c12f6ca](https://github.com/askpt/code-metrics/commit/c12f6ca32b2e982c706cf52bfe2bf9f056b6d217))
+* reject inherited language identifiers ([#804](https://github.com/askpt/code-metrics/issues/804)) ([d351eb7](https://github.com/askpt/code-metrics/commit/d351eb7f36293ecbe918ea5ab43f3bb76102a06e))
+* report Java else-if nesting at the same level as other analyzers ([#805](https://github.com/askpt/code-metrics/issues/805)) ([96688b7](https://github.com/askpt/code-metrics/commit/96688b70b7af430a9d07fdc808378192cd9d808a))
+
+
+### 🧹 Chore
+
+* manage third-party agent skills with APM ([#800](https://github.com/askpt/code-metrics/issues/800)) ([61013a9](https://github.com/askpt/code-metrics/commit/61013a9df38167f63ff26d9ebccd12d921e61378))
+
 ## [0.9.6](https://github.com/askpt/code-metrics/compare/v0.9.5...v0.9.6) (2026-12-25)
 
 
