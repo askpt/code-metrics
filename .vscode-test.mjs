@@ -10,7 +10,6 @@ export default defineConfig({
   ],
   // Configure environment for headless testing
   env: {
-    DISPLAY: ':99',
     ELECTRON_DISABLE_SECURITY_WARNINGS: 'true',
     NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE || './coverage/tmp'
   }
