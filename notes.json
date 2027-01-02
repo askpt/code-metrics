@@ -34,9 +34,9 @@
     },
     {
       "area": "ci",
-      "checked_at": "2027-01-01",
-      "result": "Reviewed CI matrix and gate; no low-risk engineering improvement identified.",
-      "follow_up": null
+      "checked_at": "2027-01-02",
+      "result": "Removed the fixed VS Code test DISPLAY so xvfb-run can select an available display; compile, lint and unit tests passed.",
+      "follow_up": "Review test display PR; integration test download failed with DNS EAI_AGAIN."
     },
     {
       "area": "performance",
@@ -46,9 +46,9 @@
     },
     {
       "area": "docs",
-      "checked_at": "2027-01-01",
-      "result": "Prepared README clarification that zero-complexity functions have no CodeLens; compile, lint and 292 unit tests passed.",
-      "follow_up": "Review branch repo-assist/basics-clarify-zero-complexity-lenses-20270101; integration tests blocked by VS Code download DNS."
+      "checked_at": "2027-01-02",
+      "result": "Zero-complexity CodeLens clarification merged in PR #809.",
+      "follow_up": null
     },
     {
       "area": "code",
